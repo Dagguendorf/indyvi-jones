@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Indyvi Jones">
+<title>Indyvi Jones — Arcaniste</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=IM+Fell+English:ital@0;1&display=swap');
+:root {
+  --gold:#c9a84c; --gold-light:#e8cc82; --gold-dark:#8b6914;
+  --ink:#1a1209; --parchment:#f5ecd0; --parchment-dark:#e8d9b0;
+  --parchment-deeper:#d4bf88; --brown-mid:#6b4c2a; --brown-light:#9c7a4a;
+  --red-arcane:#8b1a1a; --blue-arcane:#1a3a5c; --blue-mid:#2e5986;
+  --save-green:#1a5c2e;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Crimson Text',Georgia,serif;background:#2c1f0e;color:var(--ink);font-size:14px;line-height:1.4;padding:12px;min-height:100vh;}
+.outer-frame{max-width:900px;margin:0 auto;background:var(--parchment);border:3px solid var(--gold-dark);box-shadow:0 0 40px rgba(0,0,0,0.6),inset 0 0 60px rgba(201,168,76,0.12);position:relative;}
+.outer-frame::before{content:'';position:absolute;inset:6px;border:1px solid var(--gold-dark);pointer-events:none;z-index:0;}
+.corner-ornament{position:absolute;width:40px;height:40px;z-index:2;pointer-events:none;}
+.corner-ornament.tl{top:4px;left:4px;} .corner-ornament.tr{top:4px;right:4px;transform:scaleX(-1);}
+.corner-ornament.bl{bottom:4px;left:4px;transform:scaleY(-1);} .corner-ornament.br{bottom:4px;right:4px;transform:scale(-1,-1);}
+.sheet-content{position:relative;z-index:1;padding:20px;}
+
+/* SAVE BAR */
+.save-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--parchment-dark);border-bottom:2px solid var(--gold-dark);padding:8px 20px;position:sticky;top:0;z-index:100;}
+.save-status{font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--brown-mid);flex:1;text-align:right;}
+.save-status.saved{color:var(--save-green);}
+.save-status.unsaved{color:var(--red-arcane);}
+.btn-save{font-family:'Cinzel',serif;font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--parchment);background:var(--save-green);border:1px solid #0d3d1e;padding:7px 14px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.btn-export{font-family:'Cinzel',serif;font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--parchment);background:var(--blue-arcane);border:1px solid #0d1e3d;padding:7px 14px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.btn-import{font-family:'Cinzel',serif;font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--parchment);background:var(--brown-mid);border:1px solid #3d2a10;padding:7px 14px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.btn-print{font-family:'Cinzel',serif;font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink);background:var(--parchment-deeper);border:1px solid var(--gold-dark);padding:7px 14px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.btn-reset{font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--red-arcane);background:transparent;border:1px solid var(--red-arcane);padding:7px 10px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+
+/* HEADER */
+.header{text-align:center;border-bottom:2px solid var(--gold-dark);padding-bottom:14px;margin-bottom:16px;}
+.header-subtitle{font-family:'IM Fell English',serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--brown-mid);margin-bottom:4px;}
+.character-name{font-family:'Cinzel',serif;font-size:28px;font-weight:700;color:var(--ink);letter-spacing:2px;line-height:1;margin-bottom:4px;}
+.character-class{font-family:'Cinzel',serif;font-size:13px;font-weight:400;color:var(--red-arcane);letter-spacing:4px;text-transform:uppercase;}
+.section-title{font-family:'Cinzel',serif;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--red-arcane);background:var(--parchment-dark);border-top:1px solid var(--gold-dark);border-bottom:1px solid var(--gold-dark);padding:4px 10px;margin:14px 0 10px;}
+
+/* INPUTS */
+input[type="text"],input[type="number"],textarea,select{background:transparent;border:none;border-bottom:1px solid var(--brown-mid);font-family:'Crimson Text',serif;font-size:14px;color:var(--ink);padding:2px 4px;outline:none;width:100%;transition:border-color 0.2s;-webkit-appearance:none;border-radius:0;}
+input[type="text"]:focus,input[type="number"]:focus,textarea:focus{border-bottom-color:var(--red-arcane);background:rgba(201,168,76,0.08);}
+input[type="number"]{text-align:center;}
+textarea{resize:vertical;min-height:55px;border:1px solid var(--brown-mid);padding:4px 6px;}
+input[type="checkbox"]{width:16px;height:16px;accent-color:var(--red-arcane);cursor:pointer;flex-shrink:0;}
+
+.field-group{display:flex;flex-direction:column;flex:1;}
+.field-label{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--brown-mid);font-family:'Cinzel',serif;margin-bottom:2px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;}
+
+/* STATS */
+.stat-block{background:var(--parchment-dark);border:1px solid var(--gold-dark);text-align:center;padding:6px 4px;}
+.stat-name{font-family:'Cinzel',serif;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--brown-mid);margin-bottom:4px;display:block;}
+.stat-score{width:48px;height:48px;border:2px solid var(--gold-dark);background:var(--parchment);display:inline-flex;align-items:center;justify-content:center;margin:0 auto 4px;}
+.stat-score input{font-family:'Cinzel',serif;font-size:22px;font-weight:700;text-align:center;width:44px;border:none;background:transparent;padding:0;color:var(--ink);}
+.stat-mod-label{font-size:8px;color:var(--brown-mid);letter-spacing:1px;text-transform:uppercase;font-family:'Cinzel',serif;display:block;margin-bottom:2px;}
+.stat-mod{font-family:'Cinzel',serif;font-size:15px;font-weight:600;color:var(--red-arcane);}
+
+/* COMBAT */
+.combat-box{border:1px solid var(--gold-dark);background:var(--parchment-dark);padding:8px;}
+.big-num-input{font-family:'Cinzel',serif;font-size:18px;font-weight:700;text-align:center;width:48px;height:34px;border:2px solid var(--brown-mid);background:var(--parchment);color:var(--ink);padding:0;-webkit-appearance:none;border-radius:0;}
+.formula-part{font-size:11px;color:var(--brown-mid);}
+.save-row{display:grid;grid-template-columns:80px 40px 18px 40px 18px 40px;gap:4px;align-items:center;margin-bottom:4px;font-size:12px;}
+.save-name{font-family:'Cinzel',serif;font-size:10px;font-weight:600;color:var(--ink);}
+.save-total{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--red-arcane);text-align:center;border:1px solid var(--gold-dark);background:var(--parchment);padding:2px;}
+
+/* TABS */
+.tab-bar{display:flex;border-bottom:2px solid var(--gold-dark);gap:2px;flex-wrap:wrap;margin-top:14px;}
+.tab-btn{font-family:'Cinzel',serif;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--brown-mid);background:var(--parchment-deeper);border:1px solid var(--gold-dark);border-bottom:none;padding:8px 12px;cursor:pointer;transition:all 0.2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.tab-btn:hover,.tab-btn:active{background:var(--parchment-dark);color:var(--ink);}
+.tab-btn.active{background:var(--parchment);color:var(--red-arcane);border-bottom:2px solid var(--parchment);margin-bottom:-2px;}
+.tab-panel{display:none;padding:14px 0;}
+.tab-panel.active{display:block;}
+
+/* SKILLS */
+.skill-table{width:100%;border-collapse:collapse;font-size:12px;}
+.skill-table th{font-family:'Cinzel',serif;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--brown-mid);border-bottom:1px solid var(--gold-dark);padding:4px 4px;background:var(--parchment-dark);text-align:center;}
+.skill-table th:first-child{text-align:left;}
+.skill-table td{padding:3px 4px;border-bottom:0.5px solid var(--parchment-deeper);vertical-align:middle;}
+.skill-table tr:hover td{background:rgba(201,168,76,0.1);}
+.skill-name{font-family:'Crimson Text',serif;font-size:13px;}
+.skill-class-mark{color:var(--red-arcane);font-weight:600;font-size:11px;margin-left:2px;}
+.skill-table input[type="number"]{width:34px;font-size:12px;padding:1px 2px;height:22px;}
+
+/* ARCANE */
+.arcane-reservoir{background:linear-gradient(135deg,#0d1929 0%,#1a3a5c 100%);border:2px solid var(--gold-dark);padding:14px;margin-bottom:12px;position:relative;overflow:hidden;}
+.arcane-reservoir::before{content:'✦';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:140px;color:rgba(201,168,76,0.04);pointer-events:none;line-height:1;}
+.arcane-reservoir .section-title{color:var(--gold-light);background:transparent;border-color:var(--gold-dark);font-size:10px;margin-top:0;letter-spacing:4px;}
+.reservoir-display{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;position:relative;z-index:1;}
+.reservoir-box{text-align:center;}
+.reservoir-label{font-family:'Cinzel',serif;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;display:block;}
+.reservoir-big{font-family:'Cinzel',serif;font-size:32px;font-weight:700;color:var(--gold-light);background:transparent;border:2px solid var(--gold-dark);width:58px;text-align:center;padding:4px 0;-webkit-appearance:none;border-radius:0;}
+.arcane-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:320px;}
+.arcane-dot{width:20px;height:20px;border:1.5px solid var(--gold-dark);background:transparent;cursor:pointer;transition:background 0.15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.arcane-dot.used{background:var(--gold);}
+
+/* EXPLOITATIONS */
+.exploit-card{border:1px solid var(--gold-dark);background:var(--parchment-dark);padding:10px;margin-bottom:8px;}
+.exploit-header{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;}
+.exploit-name{font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:var(--red-arcane);border:none;background:transparent;padding:0;flex:1;min-width:100px;}
+.exploit-cost{font-size:11px;background:var(--red-arcane);color:var(--parchment);padding:2px 8px;font-family:'Cinzel',serif;letter-spacing:1px;white-space:nowrap;flex-shrink:0;}
+.exploit-type-badge{font-size:9px;border:1px solid var(--brown-mid);color:var(--brown-mid);padding:1px 6px;font-family:'Cinzel',serif;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;flex-shrink:0;}
+.exploit-desc{font-size:12px;color:var(--brown-mid);font-style:italic;border:1px solid var(--parchment-deeper);padding:4px 6px;background:rgba(255,255,255,0.3);min-height:40px;width:100%;resize:vertical;font-family:'Crimson Text',serif;}
+.add-btn{font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--brown-mid);background:var(--parchment-dark);border:1px dashed var(--brown-mid);padding:7px 14px;cursor:pointer;transition:all 0.2s;display:block;text-align:center;margin-top:8px;width:100%;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.add-btn:hover,.add-btn:active{color:var(--red-arcane);border-color:var(--red-arcane);}
+
+/* PROGRESSION TABLE */
+.prog-table{width:100%;border-collapse:collapse;font-size:11px;}
+.prog-table th{font-family:'Cinzel',serif;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--parchment);background:var(--brown-mid);padding:5px 4px;text-align:center;border:1px solid var(--gold-dark);}
+.prog-table td{padding:4px 4px;border:1px solid var(--parchment-deeper);text-align:center;vertical-align:middle;}
+.prog-table tr:nth-child(even) td{background:rgba(201,168,76,0.08);}
+.prog-table tr.current-level td{background:rgba(139,26,26,0.12);font-weight:600;border-color:var(--red-arcane);}
+
+/* SORTS */
+.spell-slots-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px;}
+.spell-level-box{border:1px solid var(--gold-dark);background:var(--parchment-dark);text-align:center;padding:6px 4px;}
+.spell-level-title{font-family:'Cinzel',serif;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--red-arcane);display:block;margin-bottom:6px;}
+.spell-slot-dots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-bottom:6px;}
+.spell-dot{width:13px;height:13px;border:1px solid var(--brown-mid);background:transparent;cursor:pointer;transition:background 0.15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.spell-dot.used{background:var(--red-arcane);}
+.spell-list{margin-top:8px;}
+.spell-entry{display:flex;gap:4px;margin-bottom:4px;align-items:center;}
+.spell-prepared{width:14px;height:14px;border:1px solid var(--brown-mid);background:transparent;cursor:pointer;flex-shrink:0;margin-top:3px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.spell-prepared.prepared{background:var(--red-arcane);}
+.spell-entry input{font-size:12px;padding:1px 4px;flex:1;}
+
+/* INVENTAIRE */
+.inventory-table{width:100%;border-collapse:collapse;font-size:12px;}
+.inventory-table th{font-family:'Cinzel',serif;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--brown-mid);border-bottom:1px solid var(--gold-dark);padding:4px 4px;background:var(--parchment-dark);text-align:left;}
+.inventory-table td{padding:3px 4px;border-bottom:0.5px solid var(--parchment-deeper);}
+.inventory-table input{font-size:12px;padding:1px 4px;}
+
+.varisien-banner{background:repeating-linear-gradient(45deg,rgba(139,26,26,0.06),rgba(139,26,26,0.06) 2px,transparent 2px,transparent 8px);border-left:3px solid var(--red-arcane);padding:6px 10px;margin-bottom:10px;font-size:12px;color:var(--brown-mid);font-style:italic;}
+.hr-ornament{border:none;border-top:1px solid var(--gold-dark);margin:10px 0;position:relative;}
+.hr-ornament::after{content:'✦';position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--parchment);padding:0 8px;color:var(--gold-dark);font-size:12px;}
+
+/* TOAST */
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:#1a3a2a;color:#d4edda;font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;padding:10px 24px;border:1px solid #2e6b45;z-index:9999;transition:transform 0.3s ease;pointer-events:none;white-space:nowrap;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+/* MODAL IMPORT */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,18,9,0.85);z-index:500;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--parchment);border:2px solid var(--gold-dark);padding:24px;max-width:480px;width:90%;font-family:'Crimson Text',serif;}
+.modal-title{font-family:'Cinzel',serif;font-size:14px;color:var(--red-arcane);letter-spacing:2px;margin-bottom:12px;}
+.modal-box textarea{min-height:120px;font-size:11px;font-family:'Courier New',monospace;}
+.modal-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+
+/* SPELL LEVEL BLOCKS */
+.spell-lvl-block{margin-bottom:6px;border:1px solid var(--gold-dark);background:var(--parchment-dark);}
+.spell-lvl-header{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;flex-wrap:wrap;}
+.spell-lvl-header:hover{background:rgba(201,168,76,0.15);}
+.spell-lvl-toggle{font-family:'Cinzel',serif;font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--red-arcane);width:14px;flex-shrink:0;transition:transform 0.2s;}
+.spell-lvl-toggle.open{transform:rotate(90deg);}
+.spell-lvl-label{font-family:'Cinzel',serif;font-size:11px;font-weight:600;letter-spacing:2px;color:var(--ink);flex:1;}
+.spell-lvl-dd-info{font-family:'Cinzel',serif;font-size:10px;color:var(--blue-arcane);white-space:nowrap;}
+.spell-lvl-slots{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.spell-lvl-slots-label{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--brown-mid);font-family:'Cinzel',serif;}
+.slot-max-input{width:30px;height:22px;font-size:12px;text-align:center;border:1px solid var(--brown-mid);background:var(--parchment);font-family:'Cinzel',serif;-webkit-appearance:none;border-radius:0;}
+.spell-slot-dots{display:flex;gap:3px;flex-wrap:wrap;align-items:center;}
+.spell-dot{width:14px;height:14px;border:1px solid var(--brown-mid);background:transparent;cursor:pointer;transition:background 0.15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;flex-shrink:0;}
+.spell-dot.used{background:var(--red-arcane);}
+.spell-lvl-body{display:none;padding:0 8px 8px;background:var(--parchment);}
+.spell-lvl-body.open{display:block;}
+.spell-table{width:100%;border-collapse:collapse;font-size:12px;}
+.spell-table th{font-family:'Cinzel',serif;font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--brown-mid);border-bottom:1px solid var(--gold-dark);padding:4px 4px;background:var(--parchment-dark);text-align:left;}
+.spell-table td{padding:3px 3px;border-bottom:0.5px solid var(--parchment-deeper);vertical-align:middle;}
+.spell-table tr:hover td{background:rgba(201,168,76,0.08);}
+.spell-table select{font-size:11px;padding:1px 2px;border:none;border-bottom:1px solid var(--brown-mid);background:transparent;color:var(--ink);-webkit-appearance:none;width:100%;}
+.spell-table input[type="text"]{font-size:12px;padding:1px 3px;}
+.spell-table input[type="number"]{font-size:11px;padding:1px 2px;text-align:center;}
+.spell-prepared-cell{width:14px;height:14px;border:1px solid var(--brown-mid);background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.spell-prepared-cell.prepared{background:var(--red-arcane);}
+.spell-dd-cell{font-family:'Cinzel',serif;font-size:12px;font-weight:600;color:var(--blue-arcane);text-align:center;white-space:nowrap;}
+.unlock-btn{font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--parchment);background:var(--brown-mid);border:1px solid var(--gold-dark);padding:5px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background 0.2s;}
+.unlock-btn:hover,.unlock-btn:active{background:var(--red-arcane);}
+.unlock-btn.unlocked{background:var(--save-green);}
+
+/* PRINT */
+@media print {
+  body{background:white;padding:0;font-size:12px;}
+  .outer-frame{box-shadow:none;border:1px solid #999;max-width:100%;}
+  .save-bar{display:none !important;}
+  .tab-bar{display:none;}
+  .tab-panel{display:block !important;}
+  .tab-panel+.tab-panel{border-top:2px dashed var(--gold-dark);padding-top:16px;margin-top:16px;}
+  .spell-lvl-body{display:block !important;}
+  .spell-lvl-block{break-inside:avoid;}
+  .unlock-btn{display:none;}
+  .spell-table select{border:none;border-bottom:0.5px solid #aaa;}
+  .arcane-reservoir{background:#e8f0f8 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .arcane-dot{border:1px solid #999;}
+  .arcane-dot.used{background:#c9a84c !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  input,textarea{border-bottom:0.5px solid #aaa !important;border-color:#aaa !important;}
+  .section-title{background:var(--parchment-dark) !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .stat-block,.combat-box,.exploit-card,.spell-level-box{background:var(--parchment-dark) !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .prog-table th{background:var(--brown-mid) !important;color:white !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  @page{margin:1cm;size:A4;}
+}
+
+/* IPAD responsive */
+@media (max-width:700px) {
+  body{padding:0;}
+  .sheet-content{padding:12px;}
+  .grid-3{grid-template-columns:1fr 1fr;}
+  .grid-4{grid-template-columns:1fr 1fr;}
+  .spell-slots-grid{grid-template-columns:repeat(3,1fr);}
+  .save-row{grid-template-columns:70px 36px 14px 36px 14px 36px;font-size:10px;}
+  .tab-btn{font-size:9px;padding:7px 8px;letter-spacing:1px;}
+  .character-name{font-size:22px;}
+  .big-num-input{font-size:16px;width:42px;height:32px;}
+}
+@media (max-width:500px) {
+  .grid-3{grid-template-columns:1fr;}
+  .grid-2{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- MODAL IMPORT -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal-box">
+    <div class="modal-title">✦ Importer une sauvegarde</div>
+    <p style="font-size:13px;color:var(--brown-mid);margin-bottom:10px;">Colle le contenu de ton fichier <code>.json</code> ci-dessous :</p>
+    <textarea id="import-json" placeholder='{"version":1,"data":{...}}'></textarea>
+    <div class="modal-btns">
+      <button class="btn-save" onclick="doImport()">✓ Charger</button>
+      <button class="btn-reset" onclick="closeModal()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- SAVE BAR -->
+<div class="save-bar">
+  <button class="btn-save" onclick="saveData(true)" title="Sauvegarde automatique dans le navigateur">💾 Sauvegarder</button>
+  <button class="btn-export" onclick="exportJSON()" title="Exporter un fichier .json de sauvegarde">⬇ Exporter</button>
+  <button class="btn-import" onclick="openModal()" title="Charger une sauvegarde .json">⬆ Importer</button>
+  <button class="btn-print" onclick="window.print()" title="Imprimer ou exporter en PDF">⎙ Imprimer</button>
+  <button class="btn-reset" onclick="confirmReset()" title="Effacer toutes les données">✕ Reset</button>
+  <span class="save-status" id="save-status">Chargement...</span>
+</div>
+
+<div class="outer-frame">
+  <svg class="corner-ornament tl" viewBox="0 0 40 40"><path d="M2,2 L16,2 L16,6 L6,6 L6,16 L2,16 Z" fill="#8b6914" opacity="0.6"/><circle cx="18" cy="18" r="3" fill="#c9a84c" opacity="0.4"/></svg>
+  <svg class="corner-ornament tr" viewBox="0 0 40 40"><path d="M2,2 L16,2 L16,6 L6,6 L6,16 L2,16 Z" fill="#8b6914" opacity="0.6"/><circle cx="18" cy="18" r="3" fill="#c9a84c" opacity="0.4"/></svg>
+  <svg class="corner-ornament bl" viewBox="0 0 40 40"><path d="M2,2 L16,2 L16,6 L6,6 L6,16 L2,16 Z" fill="#8b6914" opacity="0.6"/><circle cx="18" cy="18" r="3" fill="#c9a84c" opacity="0.4"/></svg>
+  <svg class="corner-ornament br" viewBox="0 0 40 40"><path d="M2,2 L16,2 L16,6 L6,6 L6,16 L2,16 Z" fill="#8b6914" opacity="0.6"/><circle cx="18" cy="18" r="3" fill="#c9a84c" opacity="0.4"/></svg>
+
+  <div class="sheet-content">
+
+    <div class="header">
+      <div class="header-subtitle">Aventurier — Archéologue Explorateur — Varisien</div>
+      <div class="character-name">Indyvi Jones</div>
+      <div class="character-class">✦ Arcaniste ✦</div>
+    </div>
+
+    <!-- INFOS GÉNÉRALES -->
+    <div class="grid-3" style="margin-bottom:10px;">
+      <div class="field-group"><span class="field-label">Race</span><input type="text" id="f-race" value="Varisien(ne)"></div>
+      <div class="field-group"><span class="field-label">Niveau</span><input type="number" id="char-level" value="1" min="1" max="20" onchange="updateLevel()"></div>
+      <div class="field-group"><span class="field-label">Alignement</span><input type="text" id="f-align" placeholder="ex: Neutre Bon"></div>
+    </div>
+    <div class="grid-3" style="margin-bottom:10px;">
+      <div class="field-group"><span class="field-label">Divinité</span><input type="text" id="f-deity" placeholder="—"></div>
+      <div class="field-group"><span class="field-label">Taille</span><input type="text" id="f-size" placeholder="Moyen"></div>
+      <div class="field-group"><span class="field-label">Âge</span><input type="text" id="f-age" placeholder="—"></div>
+    </div>
+    <div class="grid-3" style="margin-bottom:4px;">
+      <div class="field-group"><span class="field-label">XP Actuel</span><input type="number" id="f-xp" placeholder="0"></div>
+      <div class="field-group"><span class="field-label">XP Prochain Niveau</span><input type="number" id="f-xpnext" placeholder="2000"></div>
+      <div class="field-group"><span class="field-label">École arcane</span><input type="text" id="f-school" placeholder="Généraliste"></div>
+    </div>
+
+    <hr class="hr-ornament">
+
+    <!-- CARACTÉRISTIQUES -->
+    <div class="section-title">⬡ Caractéristiques</div>
+    <div class="grid-3" style="gap:8px;margin-bottom:10px;">
+      <div class="stat-block"><span class="stat-name">Force</span><div class="stat-score"><input type="number" id="st-for" value="10" min="1" max="30" onchange="calcMod('for')"></div><span class="stat-mod-label">Modificateur</span><div class="stat-mod" id="mod-for">+0</div><div class="field-group" style="margin-top:4px;"><span class="field-label">Temporaire</span><input type="number" id="tmp-for" placeholder="+0" style="font-size:11px;text-align:center;"></div></div>
+      <div class="stat-block"><span class="stat-name">Dextérité</span><div class="stat-score"><input type="number" id="st-dex" value="10" min="1" max="30" onchange="calcMod('dex')"></div><span class="stat-mod-label">Modificateur</span><div class="stat-mod" id="mod-dex">+0</div><div class="field-group" style="margin-top:4px;"><span class="field-label">Temporaire</span><input type="number" id="tmp-dex" placeholder="+0" style="font-size:11px;text-align:center;"></div></div>
+      <div class="stat-block"><span class="stat-name">Constitution</span><div class="stat-score"><input type="number" id="st-con" value="10" min="1" max="30" onchange="calcMod('con')"></div><span class="stat-mod-label">Modificateur</span><div class="stat-mod" id="mod-con">+0</div><div class="field-group" style="margin-top:4px;"><span class="field-label">Temporaire</span><input type="number" id="tmp-con" placeholder="+0" style="font-size:11px;text-align:center;"></div></div>
+      <div class="stat-block"><span class="stat-name">Intelligence ★</span><div class="stat-score" style="border-color:var(--blue-arcane);"><input type="number" id="st-int" value="10" min="1" max="30" onchange="calcMod('int')"></div><span class="stat-mod-label" style="color:var(--blue-arcane);">Sorts / DDs</span><div class="stat-mod" id="mod-int" style="color:var(--blue-arcane);">+0</div><div class="field-group" style="margin-top:4px;"><span class="field-label">Temporaire</span><input type="number" id="tmp-int" placeholder="+0" style="font-size:11px;text-align:center;"></div></div>
+      <div class="stat-block"><span class="stat-name">Sagesse</span><div class="stat-score"><input type="number" id="st-sag" value="10" min="1" max="30" onchange="calcMod('sag')"></div><span class="stat-mod-label">Modificateur</span><div class="stat-mod" id="mod-sag">+0</div><div class="field-group" style="margin-top:4px;"><span class="field-label">Temporaire</span><input type="number" id="tmp-sag" placeholder="+0" style="font-size:11px;text-align:center;"></div></div>
+      <div class="stat-block"><span class="stat-name">Charisme ★</span><div class="stat-score" style="border-color:var(--red-arcane);"><input type="number" id="st-cha" value="10" min="1" max="30" onchange="calcMod('cha')"></div><span class="stat-mod-label" style="color:var(--red-arcane);">Exploitations</span><div class="stat-mod" id="mod-cha" style="color:var(--red-arcane);">+0</div><div class="field-group" style="margin-top:4px;"><span class="field-label">Temporaire</span><input type="number" id="tmp-cha" placeholder="+0" style="font-size:11px;text-align:center;"></div></div>
+    </div>
+    <div class="varisien-banner">★ Intelligence : sorts préparés, DDs, sorts bonus — ★ Charisme : DD exploitations, effets (dégâts, durées)</div>
+
+    <hr class="hr-ornament">
+
+    <!-- PV / COMBAT -->
+    <div class="section-title">⬡ Points de Vie &amp; Combat</div>
+    <div class="grid-3" style="margin-bottom:10px;gap:8px;">
+      <div class="combat-box">
+        <div class="field-label" style="display:block;margin-bottom:6px;">Points de Vie</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;">
+          <div><div class="field-label">Max</div><input type="number" id="hp-max" class="big-num-input" placeholder="0"></div>
+          <div><div class="field-label">Actuel</div><input type="number" id="hp-cur" class="big-num-input" placeholder="0"></div>
+          <div><div class="field-label">Temp.</div><input type="number" id="hp-tmp" class="big-num-input" placeholder="0"></div>
+        </div>
+        <div style="margin-top:6px;"><div class="field-group"><span class="field-label">Dés de vie</span><input type="text" id="f-hitdie" value="d6"></div></div>
+      </div>
+      <div class="combat-box">
+        <div class="field-label" style="display:block;margin-bottom:6px;">Initiative &amp; Vitesse</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+          <div><div class="field-label">Initiative</div><input type="number" id="f-init" class="big-num-input" placeholder="+0" style="width:46px;"></div>
+          <div><div class="field-label">Vitesse (m)</div><input type="number" id="f-speed" class="big-num-input" placeholder="9" style="width:46px;"></div>
+        </div>
+        <div style="margin-top:6px;">
+          <div class="field-label">CA totale</div>
+          <div style="display:flex;gap:4px;align-items:center;font-size:11px;flex-wrap:wrap;">
+            <input type="number" id="ca-total" class="big-num-input" placeholder="10" style="width:42px;font-size:16px;">
+            <span class="formula-part">Arm.</span>
+            <input type="number" id="ca-armor" placeholder="+0" style="width:32px;font-size:11px;text-align:center;border:none;border-bottom:1px solid var(--brown-mid);background:transparent;">
+            <span class="formula-part">Dex</span>
+            <input type="number" id="ca-dex" placeholder="+0" style="width:32px;font-size:11px;text-align:center;border:none;border-bottom:1px solid var(--brown-mid);background:transparent;">
+          </div>
+        </div>
+      </div>
+      <div class="combat-box">
+        <div class="field-label" style="display:block;margin-bottom:6px;">Jets de Sauvegarde</div>
+        <div class="save-row" style="font-size:8px;color:var(--brown-mid);margin-bottom:2px;"><span></span><span>Tot.</span><span>=</span><span>Base</span><span>+</span><span>Mod.</span></div>
+        <div class="save-row"><span class="save-name">Réflexes</span><input type="number" id="sv-ref-tot" class="save-total" placeholder="+0"><span class="formula-part">=</span><input type="number" id="sv-ref-base" style="width:34px;text-align:center;font-size:11px;" placeholder="0"><span class="formula-part">+</span><input type="number" id="sv-ref-mod" style="width:34px;text-align:center;font-size:11px;" placeholder="Dex"></div>
+        <div class="save-row"><span class="save-name">Vigueur</span><input type="number" id="sv-vig-tot" class="save-total" placeholder="+0"><span class="formula-part">=</span><input type="number" id="sv-vig-base" style="width:34px;text-align:center;font-size:11px;" placeholder="0"><span class="formula-part">+</span><input type="number" id="sv-vig-mod" style="width:34px;text-align:center;font-size:11px;" placeholder="Con"></div>
+        <div class="save-row"><span class="save-name">Volonté</span><input type="number" id="sv-vol-tot" class="save-total" placeholder="+0"><span class="formula-part">=</span><input type="number" id="sv-vol-base" style="width:34px;text-align:center;font-size:11px;" placeholder="0"><span class="formula-part">+</span><input type="number" id="sv-vol-mod" style="width:34px;text-align:center;font-size:11px;" placeholder="Sag"></div>
+        <div style="margin-top:6px;"><span class="field-label">BBA</span><input type="text" id="f-bab" placeholder="+0"></div>
+      </div>
+    </div>
+
+    <hr class="hr-ornament">
+
+    <!-- TABS -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="showTab('arcaniste',this)">✦ Arcaniste</button>
+      <button class="tab-btn" onclick="showTab('competences',this)">Compétences</button>
+      <button class="tab-btn" onclick="showTab('sorts',this)">Sorts</button>
+      <button class="tab-btn" onclick="showTab('progression',this)">Progression</button>
+      <button class="tab-btn" onclick="showTab('inventaire',this)">Inventaire</button>
+      <button class="tab-btn" onclick="showTab('personnage',this)">Personnage</button>
+    </div>
+
+    <!-- ═══ ARCANISTE ═══ -->
+    <div class="tab-panel active" id="tab-arcaniste">
+      <div class="arcane-reservoir">
+        <div class="section-title">✦ Réservoir Arcanique</div>
+        <div class="reservoir-display">
+          <div class="reservoir-box"><span class="reservoir-label">Points Max<br><span style="font-size:9px;opacity:0.7;">(3 + niveau)</span></span><input type="number" class="reservoir-big" id="res-max" value="4" min="1" max="23" onchange="updateDots()"></div>
+          <div class="reservoir-box"><span class="reservoir-label">Points Actuels</span><input type="number" class="reservoir-big" id="res-current" value="4" min="0" max="23" onchange="updateDots()"></div>
+          <div class="reservoir-box"><span class="reservoir-label">Recharge / Jour<br><span style="font-size:9px;opacity:0.7;">(3 + ½ niveau)</span></span><input type="number" class="reservoir-big" id="res-regen" value="3" style="font-size:20px;width:52px;"></div>
+        </div>
+        <div style="text-align:center;margin-top:10px;"><span class="reservoir-label">Suivi visuel — cliquer pour dépenser</span><div class="arcane-dots" id="arcane-dots" style="margin:6px auto 0;"></div></div>
+      </div>
+
+      <div class="section-title">⬡ Absorption de Sorts</div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="combat-box">
+          <div class="field-label" style="display:block;margin-bottom:4px;">Utilisations / Jour (Mod. Charisme)</div>
+          <div style="display:flex;gap:6px;align-items:flex-end;">
+            <div><span class="field-label">Max</span><input type="number" id="abs-max" class="big-num-input" placeholder="0" style="width:44px;"></div>
+            <div><span class="field-label">Restant</span><input type="number" id="abs-cur" class="big-num-input" placeholder="0" style="width:44px;"></div>
+          </div>
+          <div style="font-size:11px;color:var(--brown-mid);font-style:italic;margin-top:6px;">Action simple — sacrifier 1 emplacement contre des points de réservoir</div>
+        </div>
+        <div class="combat-box">
+          <div class="field-label" style="display:block;margin-bottom:6px;">Maîtrise Magique (1 pt)</div>
+          <div style="font-size:12px;color:var(--brown-mid);font-style:italic;">Dépenser 1 point pour :<br>• +1 NLS (pénétration magique)<br>• +1 DD jet de sauvegarde</div>
+        </div>
+      </div>
+
+      <div class="section-title">⬡ Exploitations d'Arcaniste</div>
+      <div class="varisien-banner" style="margin-bottom:10px;">Niv.1 : 2 exploitations — puis +1 aux niveaux 3, 5, 7, 9, 11, 13, 15, 17, 19. DD = 10 + ½ niv. + mod. Charisme</div>
+      <div id="exploitations-list"></div>
+      <button class="add-btn" onclick="addExploitation('exploitations-list')">+ Ajouter une Exploitation</button>
+
+      <div class="section-title" style="margin-top:16px;">⬡ Exploitations Supérieures (Niv. 11+)</div>
+      <div id="exploitations-sup-list"></div>
+      <button class="add-btn" onclick="addExploitationSup()">+ Ajouter une Exploitation Supérieure</button>
+
+      <div class="section-title" style="margin-top:16px;">⬡ Aptitudes Spéciales</div>
+      <div class="grid-2" style="gap:8px;">
+        <div class="exploit-card"><div class="field-label" style="margin-bottom:4px;">École Arcane / Pacte Magique</div><input type="text" id="f-pact" placeholder="ex: École de Transmutation" style="font-size:13px;margin-bottom:6px;"><textarea id="f-pact-desc" class="exploit-desc" placeholder="Pouvoirs d'école, bonus accordés..." style="min-height:50px;"></textarea></div>
+        <div class="exploit-card"><div class="field-label" style="margin-bottom:4px;">Grimoire Arcanique</div><textarea id="f-grimoire-notes" class="exploit-desc" placeholder="Spécificités, sorts copiés, notes sur le grimoire..." style="min-height:80px;"></textarea></div>
+        <div class="exploit-card"><div class="field-label" style="margin-bottom:4px;">Familier (si exploitation)</div><input type="text" id="f-familiar" placeholder="Type de familier" style="font-size:13px;margin-bottom:4px;"><textarea id="f-familiar-desc" class="exploit-desc" placeholder="Statistiques, pouvoirs, nom..." style="min-height:50px;"></textarea></div>
+        <div class="exploit-card"><div class="field-label" style="margin-bottom:4px;">Notes Arcaniste</div><textarea id="f-arcane-notes" class="exploit-desc" placeholder="Archétype, variantes, aptitudes spéciales obtenues..." style="min-height:80px;"></textarea></div>
+      </div>
+    </div>
+
+    <!-- ═══ COMPÉTENCES ═══ -->
+    <div class="tab-panel" id="tab-competences">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+        <div class="field-group" style="flex:0 0 auto;"><span class="field-label">Rangs / Niveau</span><input type="number" id="skill-rpt" placeholder="4" style="width:50px;font-size:14px;text-align:center;"></div>
+        <div class="field-group" style="flex:0 0 auto;"><span class="field-label">Total dépensés</span><input type="number" id="skill-tot" placeholder="0" style="width:50px;font-size:14px;text-align:center;"></div>
+      </div>
+      <table class="skill-table">
+        <thead><tr><th style="min-width:140px;">Compétence <span style="color:var(--red-arcane);">(★=classe)</span></th><th>Car.</th><th>Total</th><th>Rangs</th><th>Cl.</th><th>Bonus</th><th>Entr.</th></tr></thead>
+        <tbody id="skills-body"></tbody>
+      </table>
+      <div style="margin-top:10px;"><div class="field-label" style="margin-bottom:4px;">Langues &amp; notes</div><textarea id="f-languages" rows="3" placeholder="Commun, Varisien, Thassilonien..."></textarea></div>
+    </div>
+
+    <!-- ═══ SORTS ═══ -->
+    <div class="tab-panel" id="tab-sorts">
+      <div class="section-title" style="margin-top:0;">⬡ DDs &amp; Concentration</div>
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="combat-box" style="text-align:center;"><span class="field-label" style="display:block;">Mod. Intelligence</span><input type="number" id="f-intmod-spells" placeholder="+0" style="text-align:center;font-size:14px;font-family:'Cinzel',serif;font-weight:600;" oninput="refreshAllDD()"></div>
+        <div class="combat-box" style="text-align:center;"><span class="field-label" style="display:block;">Niveau de lanceur</span><input type="number" id="f-caster-level" placeholder="1" style="text-align:center;font-size:20px;font-family:'Cinzel',serif;font-weight:700;width:50px;border:1px solid var(--gold-dark);background:var(--parchment);"></div>
+        <div class="combat-box" style="text-align:center;"><span class="field-label" style="display:block;">Sorts bonus (Int)</span><input type="text" id="f-bonus-spells" placeholder="voir tableau" style="text-align:center;font-size:12px;"></div>
+        <div class="combat-box" style="text-align:center;"><span class="field-label" style="display:block;">Concentration</span><input type="number" id="f-concentration" placeholder="+0" style="text-align:center;font-size:16px;font-family:'Cinzel',serif;font-weight:600;width:50px;"><span style="font-size:10px;color:var(--brown-mid);display:block;">= NLS + Int</span></div>
+      </div>
+
+      <div class="section-title">⬡ Grimoire &amp; Emplacements — Sorts par Niveau</div>
+      <div style="font-size:12px;color:var(--brown-mid);font-style:italic;margin-bottom:10px;">
+        ■ = préparé ce jour &nbsp;|&nbsp; ● = emplacement utilisé &nbsp;|&nbsp; Activer un niveau de sort pour l'afficher
+      </div>
+      <div id="grimoire"></div>
+    </div>
+
+    <!-- ═══ PROGRESSION ═══ -->
+    <div class="tab-panel" id="tab-progression">
+      <div style="margin-bottom:10px;display:flex;align-items:center;gap:10px;">
+        <span class="field-label">Niveau actuel :</span>
+        <input type="number" id="prog-level" value="1" min="1" max="20" onchange="document.getElementById('char-level').value=this.value;updateLevel();" style="width:50px;font-family:'Cinzel',serif;font-size:16px;text-align:center;border:1px solid var(--gold-dark);background:var(--parchment);">
+      </div>
+      <div style="overflow-x:auto;">
+      <table class="prog-table" id="prog-table">
+        <thead><tr><th>Niv.</th><th>BBA</th><th>Réf.</th><th>Vig.</th><th>Vol.</th><th>Exploi-<br>tations</th><th>Rés.<br>Max</th><th>Sorts/Jour<br><span style="font-size:7px;font-weight:400;">0|1|2|3|4|5|6</span></th><th style="min-width:160px;text-align:left;">Aptitudes</th><th>✓</th></tr></thead>
+        <tbody id="prog-body"></tbody>
+      </table>
+      </div>
+    </div>
+
+    <!-- ═══ INVENTAIRE ═══ -->
+    <div class="tab-panel" id="tab-inventaire">
+      <div class="grid-3" style="margin-bottom:10px;gap:8px;">
+        <div class="combat-box"><div class="field-label" style="margin-bottom:4px;">Pièces</div><div class="grid-2" style="gap:4px;"><div class="field-group"><span class="field-label">Or (po)</span><input type="number" id="coin-or" placeholder="0"></div><div class="field-group"><span class="field-label">Argent (pa)</span><input type="number" id="coin-ar" placeholder="0"></div><div class="field-group"><span class="field-label">Cuivre (pc)</span><input type="number" id="coin-cu" placeholder="0"></div><div class="field-group"><span class="field-label">Platine (pp)</span><input type="number" id="coin-pl" placeholder="0"></div></div></div>
+        <div class="combat-box"><div class="field-label" style="margin-bottom:4px;">Charge</div><div class="grid-3" style="gap:4px;"><div class="field-group"><span class="field-label">Légère</span><input type="number" id="load-l" placeholder="—"></div><div class="field-group"><span class="field-label">Moyenne</span><input type="number" id="load-m" placeholder="—"></div><div class="field-group"><span class="field-label">Lourde</span><input type="number" id="load-h" placeholder="—"></div></div><div class="field-group" style="margin-top:4px;"><span class="field-label">Actuelle (kg)</span><input type="number" id="load-cur" placeholder="0"></div></div>
+        <div class="combat-box"><div class="field-label" style="margin-bottom:4px;">Armure</div><div class="field-group"><span class="field-label">Type</span><input type="text" id="armor-type" placeholder="ex: Robe de mage"></div><div class="grid-2" style="gap:4px;margin-top:4px;"><div class="field-group"><span class="field-label">Bonus armure</span><input type="number" id="armor-bonus" placeholder="0"></div><div class="field-group"><span class="field-label">Malus armure</span><input type="number" id="armor-penalty" placeholder="0"></div></div></div>
+      </div>
+      <div class="section-title">⬡ Armes</div>
+      <table class="inventory-table"><thead><tr><th style="width:28%">Arme</th><th>Atq.</th><th>Dégâts</th><th>Crit.</th><th>Portée</th><th>Type</th><th>Notes</th></tr></thead><tbody id="weapons-body"></tbody></table>
+      <button class="add-btn" onclick="addWeapon()" style="margin-top:6px;margin-bottom:14px;">+ Ajouter une arme</button>
+      <div class="section-title">⬡ Équipement &amp; Objets Magiques</div>
+      <div class="varisien-banner">Reliques variesiennes, parchemins, bâtons, baguettes, anneaux...</div>
+      <table class="inventory-table"><thead><tr><th style="width:38%">Objet</th><th>Qt.</th><th>Poids</th><th>Notes / Pouvoirs</th></tr></thead><tbody id="items-body"></tbody></table>
+      <button class="add-btn" onclick="addItem()">+ Ajouter un objet</button>
+    </div>
+
+    <!-- ═══ PERSONNAGE ═══ -->
+    <div class="tab-panel" id="tab-personnage">
+      <div class="grid-2" style="gap:10px;margin-bottom:10px;">
+        <div>
+          <div class="section-title" style="margin-top:0;">⬡ Traits &amp; Dons</div>
+          <div class="field-group" style="margin-bottom:8px;"><span class="field-label">Traits de personnage (Varisien)</span><textarea id="f-traits" rows="3" placeholder="Traits d'origine varisienne, traits de campagne..."></textarea></div>
+          <table class="inventory-table"><thead><tr><th>Don</th><th>Niv.</th><th>Notes</th></tr></thead><tbody id="feats-body"></tbody></table>
+          <button class="add-btn" onclick="addFeat()" style="margin-top:6px;">+ Ajouter un don</button>
+        </div>
+        <div>
+          <div class="section-title" style="margin-top:0;">⬡ Historique</div>
+          <div class="field-group" style="margin-bottom:8px;"><span class="field-label">Origine &amp; Enfance</span><textarea id="f-origin" rows="4" placeholder="Né(e) dans les plaines de Varisia..."></textarea></div>
+          <div class="field-group" style="margin-bottom:8px;"><span class="field-label">Motivations &amp; Objectifs</span><textarea id="f-goals" rows="3" placeholder="Percer les mystères des Runelords..."></textarea></div>
+          <div class="field-group"><span class="field-label">Alliés &amp; Organisations</span><textarea id="f-allies" rows="3" placeholder="Pathfinder Society, Magnimar..."></textarea></div>
+        </div>
+      </div>
+      <div class="section-title">⬡ Apparence</div>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <div class="field-group"><span class="field-label">Taille</span><input type="text" id="f-height" placeholder="ex: 1m70"></div>
+        <div class="field-group"><span class="field-label">Poids</span><input type="text" id="f-weight" placeholder="ex: 65 kg"></div>
+        <div class="field-group"><span class="field-label">Yeux</span><input type="text" id="f-eyes" placeholder="ex: Noirs"></div>
+        <div class="field-group"><span class="field-label">Cheveux</span><input type="text" id="f-hair" placeholder="ex: Bruns bouclés"></div>
+        <div class="field-group"><span class="field-label">Peau</span><input type="text" id="f-skin" placeholder="ex: Hâlée"></div>
+        <div class="field-group"><span class="field-label">Signes distinctifs</span><input type="text" id="f-marks" placeholder="ex: Tatouage varisien"></div>
+      </div>
+      <div class="field-group" style="margin-bottom:10px;"><span class="field-label">Description physique</span><textarea id="f-appearance" rows="3" placeholder="Silhouette élancée de voyageur, regard perçant..."></textarea></div>
+      <div class="section-title">⬡ Journal d'Aventures</div>
+      <textarea id="f-journal" rows="6" style="width:100%;font-family:'Crimson Text',serif;font-style:italic;background:rgba(255,255,255,0.3);border:1px solid var(--brown-mid);padding:8px;font-size:13px;" placeholder="Les ruines de Sandpoint révèlent leurs premiers secrets..."></textarea>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DONNÉES STATIQUES
+// ═══════════════════════════════════════════
+const SKILLS_DEF = [
+  {name:"Arcanes",stat:"Int",classe:true},{name:"Art de la magie",stat:"Int",classe:true},
+  {name:"Artisanat",stat:"Int",classe:true},{name:"Connaissances (exploration)",stat:"Int",classe:true},
+  {name:"Connaissances (géographie)",stat:"Int",classe:true},{name:"Connaissances (histoire)",stat:"Int",classe:true},
+  {name:"Connaissances (mystères)",stat:"Int",classe:true},{name:"Connaissances (nature)",stat:"Int",classe:true},
+  {name:"Connaissances (noblesse)",stat:"Int",classe:true},{name:"Connaissances (plans)",stat:"Int",classe:true},
+  {name:"Connaissances (religion)",stat:"Int",classe:true},{name:"Déguisement",stat:"Cha",classe:false},
+  {name:"Diplomatie",stat:"Cha",classe:false},{name:"Discrétion",stat:"Dex",classe:false},
+  {name:"Équitation",stat:"Dex",classe:false},{name:"Estimation",stat:"Int",classe:true},
+  {name:"Escamotage",stat:"Dex",classe:false},{name:"Escalade",stat:"For",classe:false},
+  {name:"Évasion",stat:"Dex",classe:false},{name:"Intimidation",stat:"Cha",classe:false},
+  {name:"Linguistique",stat:"Int",classe:true},{name:"Natation",stat:"For",classe:false},
+  {name:"Perception",stat:"Sag",classe:false},{name:"Premiers Secours",stat:"Sag",classe:false},
+  {name:"Psychologie",stat:"Sag",classe:false},{name:"Représentation",stat:"Cha",classe:false},
+  {name:"Sabotage",stat:"Dex",classe:false},{name:"Survie",stat:"Sag",classe:false},
+  {name:"Utilisation d'objet magique",stat:"Cha",classe:true},{name:"Vol",stat:"Dex",classe:false}
+];
+
+const PROGRESSION = [
+  {bba:"+0",ref:"+0",vig:"+0",vol:"+2",expl:2,res:4,sorts:"3|1|—|—|—|—|—",apt:"Préparation arcanique, Réservoir arcanique, Absorption de sorts (2)"},
+  {bba:"+1",ref:"+0",vig:"+0",vol:"+3",expl:2,res:5,sorts:"4|2|—|—|—|—|—",apt:"—"},
+  {bba:"+1",ref:"+1",vig:"+1",vol:"+3",expl:3,res:6,sorts:"4|2|1|—|—|—|—",apt:"Exploitation (3e)"},
+  {bba:"+2",ref:"+1",vig:"+1",vol:"+4",expl:3,res:7,sorts:"4|3|2|—|—|—|—",apt:"—"},
+  {bba:"+2",ref:"+1",vig:"+1",vol:"+4",expl:4,res:8,sorts:"4|3|2|1|—|—|—",apt:"Exploitation (5e)"},
+  {bba:"+3",ref:"+2",vig:"+2",vol:"+5",expl:4,res:9,sorts:"4|3|3|2|—|—|—",apt:"—"},
+  {bba:"+3",ref:"+2",vig:"+2",vol:"+5",expl:5,res:10,sorts:"4|4|3|2|1|—|—",apt:"Exploitation (7e)"},
+  {bba:"+4",ref:"+2",vig:"+2",vol:"+6",expl:5,res:11,sorts:"4|4|3|3|2|—|—",apt:"—"},
+  {bba:"+4",ref:"+3",vig:"+3",vol:"+6",expl:6,res:12,sorts:"4|4|4|3|2|1|—",apt:"Exploitation (9e)"},
+  {bba:"+5",ref:"+3",vig:"+3",vol:"+7",expl:6,res:13,sorts:"4|4|4|3|3|2|—",apt:"Maîtrise magique"},
+  {bba:"+5",ref:"+3",vig:"+3",vol:"+7",expl:7,res:14,sorts:"4|4|4|4|3|2|1",apt:"Exploitations supérieures + Exploit.(11e)"},
+  {bba:"+6/+1",ref:"+4",vig:"+4",vol:"+8",expl:7,res:15,sorts:"4|4|4|4|3|3|2",apt:"—"},
+  {bba:"+6/+1",ref:"+4",vig:"+4",vol:"+8",expl:8,res:16,sorts:"4|4|4|4|4|3|2",apt:"Exploitation (13e)"},
+  {bba:"+7/+2",ref:"+4",vig:"+4",vol:"+9",expl:8,res:17,sorts:"4|4|4|4|4|3|3",apt:"—"},
+  {bba:"+7/+2",ref:"+5",vig:"+5",vol:"+9",expl:9,res:18,sorts:"4|4|4|4|4|4|3",apt:"Exploitation (15e)"},
+  {bba:"+8/+3",ref:"+5",vig:"+5",vol:"+10",expl:9,res:19,sorts:"4|4|4|4|4|4|4",apt:"—"},
+  {bba:"+8/+3",ref:"+5",vig:"+5",vol:"+10",expl:10,res:20,sorts:"4|4|4|4|4|4|4",apt:"Exploitation (17e)"},
+  {bba:"+9/+4",ref:"+6",vig:"+6",vol:"+11",expl:10,res:21,sorts:"4|4|4|4|4|4|4",apt:"—"},
+  {bba:"+9/+4",ref:"+6",vig:"+6",vol:"+11",expl:11,res:22,sorts:"4|4|4|4|4|4|4",apt:"Exploitation (19e)"},
+  {bba:"+10/+5",ref:"+6",vig:"+6",vol:"+12",expl:11,res:23,sorts:"4|4|4|4|4|4|4",apt:"Magie suprême"}
+];
+
+// ═══════════════════════════════════════════
+// AUTO-SAVE
+// ═══════════════════════════════════════════
+const SAVE_KEY = 'indyvi_jones_v1';
+let saveTimer = null;
+let isDirty = false;
+
+function markDirty() {
+  isDirty = true;
+  setStatus('Non sauvegardé ●', 'unsaved');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => saveData(false), 3000);
+}
+
+function setStatus(msg, cls) {
+  const el = document.getElementById('save-status');
+  el.textContent = msg;
+  el.className = 'save-status ' + (cls||'');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ═══════════════════════════════════════════
+// COLLECTE DES DONNÉES
+// ═══════════════════════════════════════════
+function collectData() {
+  const data = {};
+  document.querySelectorAll('input[id], textarea[id]').forEach(el => {
+    if(el.type === 'checkbox') data[el.id] = el.checked;
+    else data[el.id] = el.value;
+  });
+  data._indexed = {};
+  document.querySelectorAll('input:not([id]), textarea:not([id]), select:not([id])').forEach((el, i) => {
+    const key = 'inp_'+i;
+    el.dataset.saveIdx = key;
+    if(el.type === 'checkbox') data._indexed[key] = el.checked;
+    else data._indexed[key] = el.value;
+  });
+  data._dots = {};
+  document.querySelectorAll('.arcane-dot').forEach((d,i) => { data._dots['ad_'+i] = d.classList.contains('used'); });
+  document.querySelectorAll('.spell-dot').forEach((d,i) => { data._dots['sd_'+i] = d.classList.contains('used'); });
+  document.querySelectorAll('.spell-prepared-cell').forEach((d,i) => { data._dots['sp_'+i] = d.classList.contains('prepared'); });
+  data._editable = {};
+  document.querySelectorAll('[contenteditable]').forEach((el,i) => { data._editable['ce_'+i] = el.textContent; });
+  // Spell row lock states
+  data._rowLocks = {};
+  document.querySelectorAll('#grimoire tr[data-locked]').forEach((tr,i) => {
+    data._rowLocks['rl_'+i] = tr.dataset.locked;
+  });
+  for(let lvl=0;lvl<=9;lvl++) {
+    const body = document.getElementById('spellbody-'+lvl);
+    const rows = document.getElementById('spellrows-'+lvl);
+    data._spellLevels[lvl] = {
+      unlocked: body && !document.getElementById('unlock-btn-'+lvl),
+      open: body && body.classList.contains('open'),
+      rowCount: rows ? rows.children.length : 0
+    };
+  }
+  data._exploitCount = document.querySelectorAll('#exploitations-list .exploit-card').length;
+  data._exploitSupCount = document.querySelectorAll('#exploitations-sup-list .exploit-card').length;
+  data._weaponCount = document.querySelectorAll('#weapons-body tr').length;
+  data._itemCount = document.querySelectorAll('#items-body tr').length;
+  data._featCount = document.querySelectorAll('#feats-body tr').length;
+  return data;
+}
+
+// ═══════════════════════════════════════════
+// SAUVEGARDE
+// ═══════════════════════════════════════════
+function saveData(showFeedback) {
+  try {
+    const payload = {version:1, ts: Date.now(), data: collectData()};
+    localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    isDirty = false;
+    const d = new Date();
+    const time = d.toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'});
+    setStatus('Sauvegardé ' + time, 'saved');
+    if(showFeedback) showToast('✦ Sauvegarde effectuée');
+  } catch(e) {
+    setStatus('Erreur sauvegarde', 'unsaved');
+    if(showFeedback) showToast('✕ Erreur : ' + e.message);
+  }
+}
+
+// ═══════════════════════════════════════════
+// CHARGEMENT
+// ═══════════════════════════════════════════
+function loadData(payload) {
+  if(!payload || !payload.data) return false;
+  const data = payload.data;
+  Object.keys(data).forEach(k => {
+    if(k.startsWith('_')) return;
+    const el = document.getElementById(k);
+    if(!el) return;
+    if(el.type === 'checkbox') el.checked = data[k];
+    else el.value = data[k];
+  });
+  ['for','dex','con','int','sag','cha'].forEach(s => calcMod(s));
+  updateLevel(true);
+
+  // Restore spell level states before restoring indexed inputs
+  if(data._spellLevels) {
+    for(let lvl=0;lvl<=9;lvl++) {
+      const st = data._spellLevels[lvl];
+      if(!st) continue;
+      if(st.unlocked) {
+        const btn = document.getElementById('unlock-btn-'+lvl);
+        if(btn) btn.remove();
+        const body = document.getElementById('spellbody-'+lvl);
+        const toggle = document.querySelector('#spellblock-'+lvl+' .spell-lvl-toggle');
+        const rows = document.getElementById('spellrows-'+lvl);
+        if(st.open && body) body.classList.add('open');
+        if(st.open && toggle) toggle.classList.add('open');
+        // Add rows if needed
+        if(rows) {
+          while(rows.children.length < st.rowCount) rows.insertAdjacentHTML('beforeend', makeSpellRow(lvl));
+        }
+        renderSlotDots(lvl);
+      }
+    }
+  }
+
+  // Indexed inputs (includes selects now)
+  if(data._indexed) {
+    document.querySelectorAll('input:not([id]), textarea:not([id]), select:not([id])').forEach((el,i) => {
+      const key = 'inp_'+i;
+      if(data._indexed[key] !== undefined) {
+        if(el.type === 'checkbox') el.checked = data._indexed[key];
+        else el.value = data._indexed[key];
+      }
+    });
+  }
+  if(data._dots) {
+    document.querySelectorAll('.arcane-dot').forEach((d,i) => { d.classList.toggle('used', !!data._dots['ad_'+i]); });
+    document.querySelectorAll('.spell-dot').forEach((d,i) => { d.classList.toggle('used', !!data._dots['sd_'+i]); });
+    document.querySelectorAll('.spell-prepared-cell').forEach((d,i) => { d.classList.toggle('prepared', !!data._dots['sp_'+i]); });
+  }
+  if(data._editable) {
+    document.querySelectorAll('[contenteditable]').forEach((el,i) => {
+      if(data._editable['ce_'+i] !== undefined) el.textContent = data._editable['ce_'+i];
+    });
+  }
+  // Restore lock states
+  if(data._rowLocks) {
+    document.querySelectorAll('#grimoire tr[data-locked]').forEach((tr,i) => {
+      const val = data._rowLocks['rl_'+i];
+      if(val === '1') {
+        tr.dataset.locked = '1';
+        const btn = tr.querySelector('button');
+        if(btn) { btn.textContent = '🔒'; btn.title = 'Déverrouiller la ligne'; }
+        tr.querySelectorAll('input[type="text"], select').forEach(el => el.disabled = true);
+      }
+    });
+  }
+  refreshAllDD();
+  return true;
+}
+
+// ═══════════════════════════════════════════
+// EXPORT JSON
+// ═══════════════════════════════════════════
+function exportJSON() {
+  saveData(false);
+  const raw = localStorage.getItem(SAVE_KEY);
+  if(!raw) { showToast('Rien à exporter — sauvegarde d\'abord'); return; }
+  const blob = new Blob([raw], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  a.href = url;
+  a.download = 'indyvi_jones_' + d.getFullYear() + ('0'+(d.getMonth()+1)).slice(-2) + ('0'+d.getDate()).slice(-2) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('⬇ Fichier exporté');
+}
+
+// ═══════════════════════════════════════════
+// IMPORT JSON
+// ═══════════════════════════════════════════
+function openModal() { document.getElementById('importModal').classList.add('open'); }
+function closeModal() { document.getElementById('importModal').classList.remove('open'); }
+function doImport() {
+  const txt = document.getElementById('import-json').value.trim();
+  try {
+    const payload = JSON.parse(txt);
+    if(loadData(payload)) {
+      localStorage.setItem(SAVE_KEY, txt);
+      closeModal();
+      showToast('✦ Sauvegarde importée !');
+      setStatus('Importé', 'saved');
+    } else { alert('Format invalide.'); }
+  } catch(e) { alert('JSON invalide : ' + e.message); }
+}
+
+function confirmReset() {
+  if(confirm('Effacer toutes les données de cette feuille ?')) {
+    localStorage.removeItem(SAVE_KEY);
+    location.reload();
+  }
+}
+
+// ═══════════════════════════════════════════
+// CONSTRUCTION UI
+// ═══════════════════════════════════════════
+function buildSkillTable() {
+  const tbody = document.getElementById('skills-body');
+  SKILLS_DEF.forEach(s => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><span class="skill-name">${s.name}${s.classe?'<span class="skill-class-mark">★</span>':''}</span></td>
+      <td style="text-align:center;font-size:11px;color:var(--brown-mid);">${s.stat}</td>
+      <td><input type="number" placeholder="+0" style="width:36px;font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:var(--red-arcane);text-align:center;"></td>
+      <td><input type="number" placeholder="0" style="width:32px;"></td>
+      <td style="text-align:center;"><input type="checkbox"${s.classe?' checked':''}></td>
+      <td><input type="number" placeholder="0" style="width:36px;"></td>
+      <td style="text-align:center;"><input type="checkbox"></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function buildProgTable() {
+  const tbody = document.getElementById('prog-body');
+  tbody.innerHTML = '';
+  const level = parseInt(document.getElementById('char-level').value)||1;
+  PROGRESSION.forEach((p,i) => {
+    const lvl = i+1;
+    const tr = document.createElement('tr');
+    if(lvl===level) tr.classList.add('current-level');
+    tr.innerHTML = `<td style="font-family:'Cinzel',serif;font-weight:600;">${lvl}</td>
+      <td>${p.bba}</td><td>${p.ref}</td><td>${p.vig}</td><td>${p.vol}</td>
+      <td style="color:var(--red-arcane);font-weight:600;">${p.expl}</td>
+      <td style="color:var(--blue-arcane);font-weight:600;">${p.res}</td>
+      <td style="font-size:10px;font-family:'Cinzel',serif;">${p.sorts}</td>
+      <td style="font-size:10px;text-align:left;padding:2px 4px;">${p.apt}</td>
+      <td><input type="checkbox"${lvl<=level?' checked':''}></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ─── LISTES DÉROULANTES SORTS ───
+const ECOLES = ['—','Abjuration','Divination','Enchantement','Évocation','Illusion','Invocation','Nécromancie','Transmutation','Universel'];
+const PORTEES = ['—','Personnelle','Contact','Courte (7,5m)','Moyenne (30m)','Longue (120m)','Illimitée','Voir texte'];
+const CIBLES = ['—','Lanceur de sorts','Une créature','Plusieurs créatures','Zone (rayon)','Zone (cône)','Zone (ligne)','Objet','Objet ou créature','Voir texte'];
+const COMPOSANTES = ['V,G','V','G','V,G,M','V,G,F','V,M','V,G,M,F','G,M','F','M','—'];
+
+function makeSelect(options, val) {
+  return `<select>${options.map(o=>`<option value="${o}"${o===val?' selected':''}>${o}</option>`).join('')}</select>`;
+}
+
+// ─── BASE DE DONNÉES DES SORTS ───
+// Format : { nom, ecole, comp, portee, cible, duree, desc }
+const SPELL_DB = {
+0: [
+  {nom:"Aspersion d'acide",      ecole:"Invocation",    comp:"V,G",   portee:"Courte (7,5m)",  cible:"Une créature ou objet",  duree:"Instantanée", desc:"1d3 dégâts d'acide + 1 dégât d'acide au tour suivant"},
+  {nom:"Détection de la magie",  ecole:"Divination",    comp:"V,G",   portee:"Personnelle",    cible:"Cône de 18m",             duree:"Concentration (max 1 min/niv)", desc:"Détecte sorts et objets magiques à 18m"},
+  {nom:"Détection du poison",    ecole:"Divination",    comp:"V,G",   portee:"Courte (7,5m)",  cible:"Une créature/objet",      duree:"Instantanée", desc:"Détecte la présence de poison"},
+  {nom:"Lecture de la magie",    ecole:"Universel",     comp:"V,G,F", portee:"Personnelle",    cible:"Lanceur de sorts",        duree:"10 min/niv",  desc:"Permet de lire parchemins et livres de sorts"},
+  {nom:"Lumière",                ecole:"Évocation",     comp:"V,M",   portee:"Contact",        cible:"Objet touché",            duree:"10 min/niv",  desc:"Objet brille comme une torche (6m de rayon)"},
+  {nom:"Main du mage",           ecole:"Transmutation", comp:"V,G",   portee:"Courte (7,5m)",  cible:"Un objet léger",          duree:"Concentration", desc:"Déplace à distance un objet de 5 kg max"},
+  {nom:"Manipulation à distance",ecole:"Transmutation", comp:"V,G",   portee:"Courte (7,5m)",  cible:"Un objet non magique",    duree:"Concentration", desc:"Manipule un petit objet à distance"},
+  {nom:"Message",                ecole:"Transmutation", comp:"V,G,M", portee:"Moyenne (30m)",  cible:"Une créature/niveau",     duree:"10 min/niv",  desc:"Permet de chuchoter à distance"},
+  {nom:"Ouverture/fermeture",    ecole:"Transmutation", comp:"V,G",   portee:"Courte (7,5m)",  cible:"Objet de 15 kg max",      duree:"Instantanée", desc:"Ouvre ou ferme une porte, fenêtre, coffre..."},
+  {nom:"Prestidigitation",       ecole:"Universel",     comp:"V,G",   portee:"3m",             cible:"Voir texte",              duree:"1 heure",     desc:"Effets mineurs : nettoyer, chauffer, colorer..."},
+  {nom:"Rayon de givre",         ecole:"Évocation",     comp:"V,G",   portee:"Courte (7,5m)",  cible:"Une créature",            duree:"Instantanée", desc:"Rayon de froid : 1d3 froids + ralentit 1 round"},
+  {nom:"Résistance",             ecole:"Abjuration",    comp:"V,G,M", portee:"Contact",        cible:"Créature touchée",        duree:"1 minute",    desc:"+1 aux jets de sauvegarde"},
+  {nom:"Hébétement",             ecole:"Enchantement",  comp:"V,G",   portee:"Courte (7,5m)",  cible:"Un humanoïde 4DV max",    duree:"1 round",     desc:"Fait perdre 1 action à l'humanoïde"},
+  {nom:"Illumination",           ecole:"Évocation",     comp:"V,G",   portee:"Courte (7,5m)",  cible:"Une créature",            duree:"1 min/niv",   desc:"Éblouit la cible (-1 aux jets d'attaque)"},
+  {nom:"Étincelles",             ecole:"Évocation",     comp:"V,G",   portee:"Contact",        cible:"Objet inflammable",       duree:"Instantanée", desc:"Met le feu à un objet inflammable"},
+  {nom:"Son imaginaire",         ecole:"Illusion",      comp:"V,G",   portee:"Longue (120m)",  cible:"Voir texte",              duree:"Concentration (max 1 min/niv)", desc:"Crée un son illusoire"},
+  {nom:"Saignement",             ecole:"Nécromancie",   comp:"V,G",   portee:"Courte (7,5m)",  cible:"Une créature blessée",    duree:"Permanente",  desc:"Rouvre une blessure : 1 dégât/round jusqu'à soins"},
+  {nom:"Coup au but",            ecole:"Divination",    comp:"V,G",   portee:"Personnelle",    cible:"Lanceur de sorts",        duree:"1 round/niv", desc:"+20 au prochain jet d'attaque à distance"},
+],
+1: [
+  {nom:"Alarme",                 ecole:"Abjuration",    comp:"V,G,F", portee:"Courte (7,5m)",  cible:"Zone (9m de diamètre)",   duree:"2h/niv",      desc:"Alerte le lanceur si une créature entre dans la zone"},
+  {nom:"Armure de mage",         ecole:"Invocation",    comp:"V,G,F", portee:"Contact",        cible:"Créature touchée",        duree:"1h/niv",      desc:"+4 CA (armure) pour toute la durée"},
+  {nom:"Bouclier",               ecole:"Abjuration",    comp:"V,G",   portee:"Personnelle",    cible:"Lanceur de sorts",        duree:"1 min/niv",   desc:"+4 CA (parade), immunité aux projectiles magiques"},
+  {nom:"Brume de dissimulation", ecole:"Invocation",    comp:"V,G",   portee:"Personnelle",    cible:"Zone de 1,5m autour",     duree:"1 min/niv",   desc:"Brume qui réduit la visibilité à 1,5m"},
+  {nom:"Charme-personne",        ecole:"Enchantement",  comp:"V,G",   portee:"Courte (7,5m)",  cible:"Un humanoïde",            duree:"1h/niv",      desc:"Rend la cible amicale envers le lanceur"},
+  {nom:"Compréhension des langues",ecole:"Divination",  comp:"V,G,M", portee:"Personnelle",    cible:"Lanceur de sorts",        duree:"10 min/niv",  desc:"Comprend toutes les langues parlées et écrites"},
+  {nom:"Contact électrique",     ecole:"Évocation",     comp:"V,G",   portee:"Personnelle",    cible:"Lanceur de sorts",        duree:"1 round/niv", desc:"Contact : 1d6 électricité/niv (max 5d6), libère à distance"},
+  {nom:"Convocation de monstres I",ecole:"Invocation",  comp:"V,G,F", portee:"Courte (7,5m)",  cible:"Un espace vide",          duree:"1 round/niv", desc:"Convoque 1 créature extraplanaire TP ou P"},
+  {nom:"Décharge électrique",    ecole:"Évocation",     comp:"V,G",   portee:"Courte (7,5m)",  cible:"Une créature",            duree:"Instantanée", desc:"1d6 électricité/niv (max 5d6)"},
+  {nom:"Détection du secret",    ecole:"Divination",    comp:"V,G",   portee:"Personnelle",    cible:"Cône de 18m",             duree:"Concentration (max 1 min/niv)", desc:"Détecte les portes, passages et trappes secrètes"},
+  {nom:"Disque flottant",        ecole:"Évocation",     comp:"V,G,M", portee:"Courte (7,5m)",  cible:"Disque de 90cm Ø",        duree:"1h/niv",      desc:"Disque qui porte 50 kg/niv et suit le lanceur"},
+  {nom:"Endormissement",         ecole:"Enchantement",  comp:"V,G,M", portee:"Moyenne (30m)",  cible:"Plusieurs créatures",     duree:"1 min/niv",   desc:"Endort 4 DV de créatures dans un rayon de 3m"},
+  {nom:"Feuille morte",          ecole:"Transmutation", comp:"V,G",   portee:"Personnelle",    cible:"Lanceur de sorts",        duree:"Jusqu'à l'atterrissage", desc:"Descend lentement, sans prendre de dégâts de chute"},
+  {nom:"Graisse",                ecole:"Invocation",    comp:"V,G,M", portee:"Courte (7,5m)",  cible:"Zone (3m de côté)",       duree:"1 round/niv", desc:"Rend glissant un objet ou une zone"},
+  {nom:"Hypnose",                ecole:"Enchantement",  comp:"V,G",   portee:"Courte (7,5m)",  cible:"2d4 DV de créatures",     duree:"2d4 rounds",  desc:"Fascine les créatures dans la zone"},
+  {nom:"Identification",         ecole:"Divination",    comp:"V,G,M", portee:"Contact",        cible:"Un objet magique",        duree:"Instantanée", desc:"Identifie les propriétés d'un objet magique"},
+  {nom:"Image silencieuse",      ecole:"Illusion",      comp:"V,G,F", portee:"Longue (120m)",  cible:"Image (4,5m³ + 1,5/niv)", duree:"Concentration", desc:"Illusion visuelle sans son"},
+  {nom:"Mains brûlantes",        ecole:"Évocation",     comp:"V,G",   portee:"Personnelle",    cible:"Cône de 4,5m",            duree:"Instantanée", desc:"1d4 feu/niv (max 5d4), JS Réflexes 1/2 dégâts"},
+  {nom:"Monture",                ecole:"Invocation",    comp:"V,G,M", portee:"Courte (7,5m)",  cible:"Un espace vide",          duree:"2h/niv",      desc:"Fait apparaître un cheval pour le transport"},
+  {nom:"Projectile magique",     ecole:"Évocation",     comp:"V,G",   portee:"Moyenne (30m)",  cible:"Une créature/deux fléchettes",duree:"Instantanée",desc:"1d4+1 force/2 niveaux (max 5 fléchettes), jamais raté"},
+  {nom:"Protection contre le Chaos/Mal/Bien/Loi",ecole:"Abjuration",comp:"V,G,M",portee:"Contact",cible:"Créature touchée",    duree:"1 min/niv",   desc:"+2 CA et JS contre alignement opposé"},
+  {nom:"Repli expéditif",        ecole:"Transmutation", comp:"V,G",   portee:"Personnelle",    cible:"Lanceur de sorts",        duree:"1 min/niv",   desc:"Vitesse de déplacement ×2 (jusqu'à 60m)"},
+  {nom:"Sceau des profondeurs",  ecole:"Abjuration",    comp:"V,G,M", portee:"Contact",        cible:"Porte ou portail",        duree:"Permanente",  desc:"Bloque magiquement une porte ou fenêtre"},
+  {nom:"Simulacre de vie",       ecole:"Nécromancie",   comp:"V,G,M", portee:"Personnelle",    cible:"Lanceur de sorts",        duree:"1h/niv ou déchargé", desc:"1d10 + 1/niv PV temporaires (max +10)"},
+  {nom:"Sommeil",                ecole:"Enchantement",  comp:"V,G,M", portee:"Moyenne (30m)",  cible:"Plusieurs créatures",     duree:"1 min/niv",   desc:"Endort 4 DV de créatures dans 3m"},
+  {nom:"Terreur",                ecole:"Nécromancie",   comp:"V,G",   portee:"Courte (7,5m)",  cible:"Un humanoïde 5DV max",    duree:"1d4 rounds",  desc:"Cible effrayée, fuit pendant la durée"},
+  {nom:"Toucher de fatigue",     ecole:"Nécromancie",   comp:"V,G",   portee:"Contact",        cible:"Créature touchée",        duree:"1 round/niv", desc:"Inflige l'état fatigué"},
+  {nom:"Transmutation du métal en bois",ecole:"Transmutation",comp:"V,G",portee:"Longue (120m)",cible:"Objets métalliques",     duree:"Permanente",  desc:"Transforme les objets métalliques en bois"},
+  {nom:"Ventriloquie",           ecole:"Illusion",      comp:"V,F",   portee:"Courte (7,5m)",  cible:"Voir texte",              duree:"1 min/niv",   desc:"Voix semble venir d'un autre endroit"},
+],
+2: [
+  {nom:"Accélération de poisons",ecole:"Nécromancie",   comp:"V,G",   portee:"Contact",        cible:"Créature touchée",        duree:"Instantanée", desc:"Accélère l'effet d'un poison actif"},
+  {nom:"Acide (nuage d')",       ecole:"Invocation",    comp:"V,G",   portee:"Moyenne (30m)",  cible:"Nuage de 6m de rayon",    duree:"1 round/niv", desc:"Nuage d'acide : 2d6 acide/round"},
+  {nom:"Bouche magique",         ecole:"Illusion",      comp:"V,G,M", portee:"Courte (7,5m)",  cible:"Un objet",                duree:"Permanente jusqu'au déclenchement", desc:"Délivre un message préenregistré"},
+  {nom:"Brûlure froide",         ecole:"Évocation",     comp:"V,G",   portee:"Courte (7,5m)",  cible:"Plusieurs rayons",        duree:"Instantanée", desc:"4 rayons de froid : 1d4 froid + 1d4 non-létaux chacun"},
+  {nom:"Convocation de monstres II",ecole:"Invocation", comp:"V,G,F", portee:"Courte (7,5m)",  cible:"Un espace vide",          duree:"1 round/niv", desc:"Convoque 1 créature P ou 1d3 créatures TP"},
+  {nom:"Détection des pensées",  ecole:"Divination",    comp:"V,G,F", portee:"Personnelle",    cible:"Cône de 18m",             duree:"Concentration (max 1 min/niv)", desc:"Lit les pensées de surface des créatures"},
+  {nom:"Dissipation de la magie",ecole:"Abjuration",    comp:"V,G",   portee:"Moyenne (30m)",  cible:"Un sort, créature ou objet",duree:"Instantanée",desc:"Annule les effets magiques (niveau de lanceur +10 vs 11+NLS)"},
+  {nom:"Flèche acide (rayon d')",ecole:"Invocation",    comp:"V,G,M,F",portee:"Longue (120m)", cible:"Une créature",            duree:"1 round + 1/3 niv", desc:"2d4 acide/round pendant la durée"},
+  {nom:"Force invisible",        ecole:"Évocation",     comp:"V,G",   portee:"Courte (7,5m)",  cible:"Objet de 5 kg/niv max",   duree:"Concentration + 1 round/niv", desc:"Soulève et déplace un objet"},
+  {nom:"Image miroir",           ecole:"Illusion",      comp:"V,G",   portee:"Personnelle",    cible:"Lanceur de sorts",        duree:"1 min/niv",   desc:"1d4+1 doubles illusoires, 20-50% de chances de toucher un double"},
+  {nom:"Immobilisation de personne",ecole:"Enchantement",comp:"V,G,M",portee:"Moyenne (30m)",  cible:"Un humanoïde",            duree:"1 round/niv", desc:"Cible paralysée (JS Volonté annule)"},
+  {nom:"Invisibilité",           ecole:"Illusion",      comp:"V,G,M", portee:"Personnelle ou contact",cible:"Créature ou objet", duree:"1 min/niv ou jusqu'à attaque", desc:"Rend invisible jusqu'à une attaque"},
+  {nom:"Lévitation",             ecole:"Transmutation", comp:"V,G,F", portee:"Courte (7,5m)",  cible:"Une créature ou objet",   duree:"1 min/niv",   desc:"Fait léviter la cible à 6m/round verticalement"},
+  {nom:"Pattes d'araignée",      ecole:"Transmutation", comp:"V,G,M", portee:"Contact",        cible:"Créature touchée",        duree:"10 min/niv",  desc:"Escalade les surfaces verticales et plafonds"},
+  {nom:"Poussière scintillante", ecole:"Invocation",    comp:"V,G,M", portee:"Moyenne (30m)",  cible:"Créatures dans rayon 3m", duree:"1 min/niv",   desc:"Révèle créatures invisibles, éblouit (JS Volonté annule éblouissement)"},
+  {nom:"Rayon ardent",           ecole:"Évocation",     comp:"V,G",   portee:"Courte (7,5m)",  cible:"Plusieurs rayons",        duree:"Instantanée", desc:"1 rayon par 2 niveaux (max 6) : 4d6 feu chacun"},
+  {nom:"Résistance aux énergies",ecole:"Abjuration",    comp:"V,G,M", portee:"Contact",        cible:"Créature touchée",        duree:"10 min/niv",  desc:"Résistance 10 à l'énergie choisie (froid/feu/etc.)"},
+  {nom:"Rires incontrôlables",   ecole:"Enchantement",  comp:"V,G",   portee:"Courte (7,5m)",  cible:"Une créature",            duree:"1 round/niv", desc:"Cible secoouée de rires (JS Volonté annule), -2 aux jets"},
+  {nom:"Scrutation (mineure)",   ecole:"Divination",    comp:"V,G,F", portee:"Longue (120m)",  cible:"Une créature ou objet",   duree:"Concentration (max 1 min/niv)", desc:"Voit une créature à distance (version affaiblie)"},
+  {nom:"Sphère d'ombre",         ecole:"Invocation",    comp:"V,G",   portee:"Courte (7,5m)",  cible:"Sphère de 1,5m de rayon", duree:"1 round/niv", desc:"Sphère de ténèbres absolues, impossible à éclairer"},
+  {nom:"Verrou de mage",         ecole:"Abjuration",    comp:"V,G",   portee:"Contact",        cible:"Porte ou portail",        duree:"Permanente",  desc:"Verrouille magiquement une porte (difficulté ×2+10)"},
+  {nom:"Web (toile)",            ecole:"Invocation",    comp:"V,G,M", portee:"Courte (7,5m)",  cible:"Zone (6m de rayon)",      duree:"10 min/niv",  desc:"Toile qui enchevêtre les créatures dans la zone"},
+],
+3: [
+  {nom:"Boule de feu",           ecole:"Évocation",     comp:"V,G,M", portee:"Longue (120m)",  cible:"Zone (rayon 6m)",         duree:"Instantanée", desc:"1d6 feu/niv (max 10d6), JS Réflexes 1/2"},
+  {nom:"Clairaudience/clairvoyance",ecole:"Divination", comp:"V,F",   portee:"Longue (120m)",  cible:"Un endroit connu",        duree:"1 min/niv",   desc:"Voit ou entend un endroit à distance"},
+  {nom:"Convocation de monstres III",ecole:"Invocation",comp:"V,G,F", portee:"Courte (7,5m)",  cible:"Un espace vide",          duree:"1 round/niv", desc:"Convoque 1 créature M ou 1d3 P"},
+  {nom:"Dissipation de la magie",ecole:"Abjuration",    comp:"V,G",   portee:"Moyenne (30m)",  cible:"Un sort, créature ou objet",duree:"Instantanée",desc:"Annule les effets magiques (version 3e niveau)"},
+  {nom:"Eclair",                 ecole:"Évocation",     comp:"V,G,M", portee:"Personnelle",    cible:"Ligne de 27m",            duree:"Instantanée", desc:"1d6 électricité/niv (max 10d6), JS Réflexes 1/2"},
+  {nom:"Forme gazeuse",          ecole:"Transmutation", comp:"V,G,M", portee:"Contact",        cible:"Créature volontaire",     duree:"2 min/niv",   desc:"Se transforme en nuage gazeux insubstantiel"},
+  {nom:"Grande image",           ecole:"Illusion",      comp:"V,G,F", portee:"Longue (120m)",  cible:"Image (18m³+3,5/niv)",    duree:"Concentration", desc:"Illusion visuelle avec son, odeur, température"},
+  {nom:"Hâte",                   ecole:"Transmutation", comp:"V,G,M", portee:"Courte (7,5m)",  cible:"1 créature/niv dans 9m",  duree:"1 round/niv", desc:"+1 attaque, +30m déplacement, +1 CA/attaques"},
+  {nom:"Image majeure",          ecole:"Illusion",      comp:"V,G,F", portee:"Longue (120m)",  cible:"Image (12m³+3/niv)",      duree:"Concentration", desc:"Illusion sonore, visuelle, olfactive et thermique"},
+  {nom:"Invisibilité de groupe",ecole:"Illusion",      comp:"V,G,M", portee:"Contact",        cible:"Créatures touchées (1/niv)",duree:"1 min/niv ou jusqu'à attaque",desc:"Rend invisible un groupe entier"},
+  {nom:"Lenteur",                ecole:"Transmutation", comp:"V,G,M", portee:"Courte (7,5m)",  cible:"1 créature/niv dans 9m",  duree:"1 round/niv", desc:"Ralentit les cibles : 1 action, -1 CA/attaque"},
+  {nom:"Modification de mémoire",ecole:"Enchantement",  comp:"V,G",   portee:"Courte (7,5m)",  cible:"Un humanoïde",            duree:"Permanente",  desc:"Modifie jusqu'à 5 minutes de souvenirs"},
+  {nom:"Nuage nauséabond",       ecole:"Invocation",    comp:"V,G,M", portee:"Courte (7,5m)",  cible:"Nuage de 6m de rayon",    duree:"1 round/niv", desc:"Nuage qui rend malades les créatures dedans"},
+  {nom:"Porte dimensionnelle (mineure)",ecole:"Invocation",comp:"V",  portee:"Courte (7,5m)",  cible:"Lanceur de sorts",        duree:"Instantanée", desc:"Téléportation courte (variante de glissement dimensionnel)"},
+  {nom:"Protection contre les énergies",ecole:"Abjuration",comp:"V,G",portee:"Contact",        cible:"Créature touchée",        duree:"10 min/niv ou déchargée", desc:"Absorbe 12 points de dégâts d'une énergie/niv (max 120)"},
+  {nom:"Rapidité",               ecole:"Transmutation", comp:"V,G,M", portee:"Courte (7,5m)",  cible:"Une créature",            duree:"1 round/niv", desc:"+1 attaque supplémentaire, +30m déplacement"},
+  {nom:"Scrutation",             ecole:"Divination",    comp:"V,G,F,M",portee:"Voir texte",    cible:"Créature scrutée",        duree:"1 min/niv",   desc:"Observe une créature à distance"},
+  {nom:"Somnambulisme",          ecole:"Enchantement",  comp:"V,G",   portee:"Courte (7,5m)",  cible:"Un humanoïde endormi",    duree:"1h/niv",      desc:"Commande une créature endormie"},
+  {nom:"Suggestion",             ecole:"Enchantement",  comp:"V,M",   portee:"Courte (7,5m)",  cible:"Un être vivant",          duree:"1h/niv",      desc:"Implante une suggestion dans l'esprit de la cible"},
+  {nom:"Télékinésie (mineure)",  ecole:"Transmutation", comp:"V,G",   portee:"Courte (7,5m)",  cible:"Objet (25 kg/niv max)",   duree:"Concentration", desc:"Déplace un objet à distance (version faible)"},
+  {nom:"Toucher vampirique",     ecole:"Nécromancie",   comp:"V,G",   portee:"Contact",        cible:"Créature touchée",        duree:"Instantanée", desc:"1d6/2 niveaux (max 10d6), soigne le lanceur"},
+  {nom:"Vol",                    ecole:"Transmutation", comp:"V,G,F", portee:"Contact",        cible:"Créature touchée",        duree:"1 min/niv",   desc:"Donne la capacité de vol à 18m/round"},
+],
+4: [
+  {nom:"Allure du vent",         ecole:"Transmutation", comp:"V,G",   portee:"Personnelle",    cible:"Lanceur de sorts",        duree:"10 min/niv",  desc:"Vol à grande vitesse (4,5m/round, peut foncer à 37m)"},
+  {nom:"Boule de feu (4e)",      ecole:"Évocation",     comp:"V,G,M", portee:"Longue (120m)",  cible:"Zone (rayon 6m)",         duree:"Instantanée", desc:"Version renforcée (4e niv) : 1d6 feu/niv (max 10d6)"},
+  {nom:"Convocation de monstres IV",ecole:"Invocation", comp:"V,G,F", portee:"Courte (7,5m)",  cible:"Un espace vide",          duree:"1 round/niv", desc:"Convoque 1 créature G ou 1d3 M"},
+  {nom:"Cri",                    ecole:"Évocation",     comp:"V",     portee:"Personnelle",    cible:"Cône de 9m",              duree:"Instantanée", desc:"5d6 sonores, assourdit 2d6 rounds (JS Vigueur 1/2)"},
+  {nom:"Forme mineure d'élémentaire",ecole:"Transmutation",comp:"V,G",portee:"Personnelle",    cible:"Lanceur de sorts",        duree:"1 min/niv",   desc:"Prend la forme d'un petit ou moyen élémentaire"},
+  {nom:"Grâce féline (4e)",      ecole:"Transmutation", comp:"V,G",   portee:"Contact",        cible:"Créature touchée",        duree:"1 min/niv",   desc:"+4 Dextérité"},
+  {nom:"Mur de feu",             ecole:"Évocation",     comp:"V,G,M/FD",portee:"Moyenne (30m)",cible:"Mur de 6m/niv de long",  duree:"Concentration + 1 round/niv", desc:"Mur de feu : 2d4 feu à 3m, 1d4 à 6m, 2d6+niv au travers"},
+  {nom:"Mur de glace",           ecole:"Évocation",     comp:"V,G,M", portee:"Moyenne (30m)",  cible:"Voir texte",              duree:"1 min/niv",   desc:"Crée un mur de glace : 3,5 PV/niv, 5 de dureté"},
+  {nom:"Porte dimensionnelle",   ecole:"Invocation",    comp:"V",     portee:"Longue (120m)",  cible:"Lanceur + 50 kg/niv",     duree:"Instantanée", desc:"Téléportation immédiate (pas d'erreur)"},
+  {nom:"Peau de pierre",         ecole:"Abjuration",    comp:"V,G,M", portee:"Contact",        cible:"Créature volontaire",     duree:"10 min/niv",  desc:"RD 10/adamantine (absorbe 10 pts/niv, max 150)"},
+  {nom:"Sphère de force",        ecole:"Évocation",     comp:"V,G,M", portee:"Courte (7,5m)",  cible:"1 créature ou zone 3m Ø", duree:"1 min/niv",   desc:"Globe de force indestructible qui emprisonne"},
+  {nom:"Réduction de personne (de masse)",ecole:"Transmutation",comp:"V,G,M",portee:"Courte (7,5m)",cible:"1 humanoïde/niv",  duree:"1 min/niv",   desc:"Réduit plusieurs créatures (1/2 taille)"},
+  {nom:"Confusion",              ecole:"Enchantement",  comp:"V,G,M", portee:"Moyenne (30m)",  cible:"Plusieurs créatures",     duree:"1 round/niv", desc:"Les cibles agissent aléatoirement (JS Volonté)"},
+  {nom:"Modification de forme",  ecole:"Transmutation", comp:"V,G,M", portee:"Personnelle",    cible:"Lanceur de sorts",        duree:"1 round/niv", desc:"Prend la forme d'un animal de même taille"},
+],
+5: [
+  {nom:"Boule de feu (maximisée)",ecole:"Évocation",    comp:"V,G,M", portee:"Longue (120m)",  cible:"Zone (rayon 6m)",         duree:"Instantanée", desc:"Variante renforcée de boule de feu (dégâts max)"},
+  {nom:"Cône de froid",          ecole:"Évocation",     comp:"V,G,M", portee:"Personnelle",    cible:"Cône de 18m",             duree:"Instantanée", desc:"1d6 froid/niv (max 15d6), JS Réflexes 1/2"},
+  {nom:"Convocation de monstres V",ecole:"Invocation",  comp:"V,G,F", portee:"Courte (7,5m)",  cible:"Un espace vide",          duree:"1 round/niv", desc:"Convoque 1 créature TG ou 1d3 G"},
+  {nom:"Domination de personne", ecole:"Enchantement",  comp:"V,G",   portee:"Courte (7,5m)",  cible:"Un humanoïde",            duree:"1 jour/niv",  desc:"Contrôle mentalement un humanoïde"},
+  {nom:"Image persistante",      ecole:"Illusion",      comp:"V,G,F", portee:"Longue (120m)",  cible:"Image (27m³+3/niv)",      duree:"1 min/niv",   desc:"Illusion autonome (son, image, odeur, temp.)"},
+  {nom:"Magie des ténèbres",     ecole:"Illusion",      comp:"V,G",   portee:"Courte (7,5m)",  cible:"Zone (rayon 9m)",         duree:"1 min/niv",   desc:"Ténèbres absolues que la magie ne peut éclairer"},
+  {nom:"Métamorphose",           ecole:"Transmutation", comp:"V,G,M", portee:"Personnelle",    cible:"Lanceur de sorts",        duree:"1 min/niv",   desc:"Prend l'apparence et certaines capacités d'une créature"},
+  {nom:"Mur de force",           ecole:"Évocation",     comp:"V,G,M", portee:"Courte (7,5m)",  cible:"Mur plan (1,5m²/niv)",    duree:"1 min/niv",   desc:"Mur de force invisible et indestructible"},
+  {nom:"Nuage mortel",           ecole:"Invocation",    comp:"V,G",   portee:"Moyenne (30m)",  cible:"Nuage (6m de rayon)",     duree:"1 round/niv", desc:"3d6 acide/round, dégâts persistants après sortie"},
+  {nom:"Télékinésie",            ecole:"Transmutation", comp:"V,G",   portee:"Longue (120m)",  cible:"Objet ou créature",       duree:"Concentration + 1 round/niv", desc:"Déplace violemment objets/créatures (25 kg/niv)"},
+  {nom:"Téléportation",          ecole:"Invocation",    comp:"V",     portee:"Personnelle et Contact",cible:"Lanceur + 50 kg/niv",duree:"Instantanée",desc:"Téléportation (risque d'erreur selon familiarité)"},
+  {nom:"Transformation en élémentaire",ecole:"Transmutation",comp:"V,G",portee:"Personnelle",  cible:"Lanceur de sorts",        duree:"1 min/niv",   desc:"Prend la forme d'un élémentaire M/G"},
+  {nom:"Suggestion de masse",    ecole:"Enchantement",  comp:"V,M",   portee:"Courte (7,5m)",  cible:"1 créature/niv dans 9m",  duree:"1h/niv",      desc:"Suggestion affectant plusieurs créatures"},
+],
+6: [
+  {nom:"Antimagie (champ d')",   ecole:"Abjuration",    comp:"V,G,M", portee:"Personnelle",    cible:"Sphère de 3m de rayon",   duree:"10 min/niv",  desc:"Annule toute magie dans la zone"},
+  {nom:"Convocation de monstres VI",ecole:"Invocation", comp:"V,G,F", portee:"Courte (7,5m)",  cible:"Un espace vide",          duree:"1 round/niv", desc:"Convoque 1 créature Gig. ou 1d3 TG"},
+  {nom:"Désintégration",         ecole:"Transmutation", comp:"V,G,M", portee:"Courte (7,5m)",  cible:"Une créature ou objet",   duree:"Instantanée", desc:"2d6/niv (max 40d6) ou 5d6 sur un objet"},
+  {nom:"Domination de monstre",  ecole:"Enchantement",  comp:"V,G",   portee:"Courte (7,5m)",  cible:"Une créature",            duree:"1 jour/niv",  desc:"Contrôle mentalement n'importe quelle créature"},
+  {nom:"Forme majeure d'élémentaire",ecole:"Transmutation",comp:"V,G",portee:"Personnelle",    cible:"Lanceur de sorts",        duree:"1 min/niv",   desc:"Prend la forme d'un élémentaire de grande puissance"},
+  {nom:"Globe d'invulnérabilité",ecole:"Abjuration",    comp:"V,G,M", portee:"Personnelle",    cible:"Sphère de 3m de rayon",   duree:"1 round/niv", desc:"Immunise contre les sorts de 1er à 4e niveau"},
+  {nom:"Illusion programmée",    ecole:"Illusion",      comp:"V,G,F", portee:"Longue (120m)",  cible:"Image (27m³+3/niv)",      duree:"Permanente",  desc:"Illusion autonome déclenchée par conditions"},
+  {nom:"Mur de force (renforcé)",ecole:"Évocation",     comp:"V,G,M", portee:"Courte (7,5m)",  cible:"Mur de 1,5m²/niv",        duree:"1 min/niv",   desc:"Version améliorée du mur de force"},
+  {nom:"Pétrification",          ecole:"Transmutation", comp:"V,G,M", portee:"Courte (7,5m)",  cible:"Une créature vivante",    duree:"Permanente",  desc:"Transforme la cible en pierre (JS Vigueur)"},
+  {nom:"Symbole de peur",        ecole:"Nécromancie",   comp:"V,G,M", portee:"Contact",        cible:"Voir texte",              duree:"Voir texte",  desc:"Rune qui effraie les créatures qui la lisent"},
+  {nom:"Téléportation de groupe",ecole:"Invocation",    comp:"V",     portee:"Contact",        cible:"Lanceur + 50 kg/niv",     duree:"Instantanée", desc:"Comme téléportation mais affecte un groupe"},
+  {nom:"Vision du vrai",         ecole:"Divination",    comp:"V,G,M", portee:"Contact",        cible:"Créature touchée",        duree:"1 min/niv",   desc:"Voit toutes les choses comme elles sont vraiment"},
+],
+};
+
+// ─── AUTOCOMPLÉTION ───
+let autocompleteSource = [];
+let autocompleteInput = null;
+let autocompleteList = null;
+
+function buildAutocompleteList(lvl) {
+  return (SPELL_DB[lvl] || []).map(s => s.nom);
+}
+
+function showAutocomplete(input, lvl) {
+  removeAutocomplete();
+  autocompleteInput = input;
+  const spells = SPELL_DB[lvl] || [];
+  if(!spells.length) return;
+
+  const wrapper = document.createElement('div');
+  wrapper.id = 'spell-autocomplete';
+  wrapper.style.cssText = `position:absolute;z-index:9000;background:var(--parchment);border:1px solid var(--gold-dark);max-height:220px;overflow-y:auto;min-width:260px;box-shadow:0 4px 16px rgba(26,18,9,0.25);`;
+
+  const val = input.value.toLowerCase();
+  const matches = val ? spells.filter(s => s.nom.toLowerCase().includes(val)) : spells;
+
+  if(!matches.length) return;
+
+  matches.forEach(spell => {
+    const item = document.createElement('div');
+    item.style.cssText = `padding:6px 10px;cursor:pointer;border-bottom:0.5px solid var(--parchment-deeper);font-family:'Crimson Text',serif;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;`;
+    item.innerHTML = `<span>${spell.nom}</span><span style="font-size:10px;color:var(--brown-mid);font-family:'Cinzel',serif;letter-spacing:1px;flex-shrink:0;">${spell.ecole}</span>`;
+    item.addEventListener('mousedown', e => { e.preventDefault(); fillSpellRow(input, spell, lvl); });
+    item.addEventListener('touchstart', e => { e.preventDefault(); fillSpellRow(input, spell, lvl); }, {passive:false});
+    item.addEventListener('mouseover', () => item.style.background = 'var(--parchment-dark)');
+    item.addEventListener('mouseout', () => item.style.background = '');
+    wrapper.appendChild(item);
+  });
+
+  // Position under the input
+  const rect = input.getBoundingClientRect();
+  const scrollTop = window.scrollY || document.documentElement.scrollTop;
+  wrapper.style.top = (rect.bottom + scrollTop) + 'px';
+  wrapper.style.left = rect.left + 'px';
+  wrapper.style.width = Math.max(280, rect.width) + 'px';
+  document.body.appendChild(wrapper);
+  autocompleteList = wrapper;
+}
+
+function removeAutocomplete() {
+  if(autocompleteList) { autocompleteList.remove(); autocompleteList = null; }
+  autocompleteInput = null;
+}
+
+function fillSpellRow(input, spell, lvl) {
+  const tr = input.closest('tr');
+  if(!tr) return;
+  input.value = spell.nom;
+  // Fill school select
+  const selects = tr.querySelectorAll('select');
+  if(selects[0]) setSelectVal(selects[0], spell.ecole);
+  if(selects[1]) setSelectVal(selects[1], spell.comp);
+  if(selects[2]) setSelectVal(selects[2], spell.portee);
+  if(selects[3]) setSelectVal(selects[3], spell.cible);
+  // Fill durée
+  const inputs = tr.querySelectorAll('input[type="text"]');
+  // inputs[0] is the name, inputs[1] is durée
+  if(inputs[1]) inputs[1].value = spell.duree;
+  // Show tooltip with description
+  input.title = spell.desc;
+  removeAutocomplete();
+  markDirty();
+}
+
+function setSelectVal(sel, val) {
+  for(let o of sel.options) { if(o.value === val) { sel.value = val; return; } }
+}
+
+// Ferme l'autocomplete si on clique ailleurs — mais PAS si on clique dans la liste
+document.addEventListener('click', e => {
+  if(!autocompleteList) return;
+  if(autocompleteList.contains(e.target)) return;
+  if(autocompleteInput && autocompleteInput.contains(e.target)) return;
+  removeAutocomplete();
+});
+document.addEventListener('touchstart', e => {
+  if(!autocompleteList) return;
+  if(autocompleteList.contains(e.target)) return;
+  if(autocompleteInput && autocompleteInput.contains(e.target)) return;
+  removeAutocomplete();
+}, {passive:true});
+
+function toggleRowLock(btn) {
+  const tr = btn.closest('tr');
+  const locked = tr.dataset.locked === '1';
+  tr.dataset.locked = locked ? '0' : '1';
+  btn.textContent = locked ? '🔓' : '🔒';
+  btn.title = locked ? 'Verrouiller la ligne' : 'Déverrouiller la ligne';
+  // Disable/enable all inputs and selects in the row (except the lock and prepared buttons)
+  tr.querySelectorAll('input[type="text"], select').forEach(el => { el.disabled = !locked; });
+  markDirty();
+}
+
+function makeSpellRow(lvl) {
+  return `<tr data-locked="0">
+    <td style="width:16px;text-align:center;">
+      <button onclick="toggleRowLock(this)" title="Verrouiller la ligne"
+        style="background:none;border:none;cursor:pointer;font-size:13px;padding:0;line-height:1;-webkit-tap-highlight-color:transparent;color:var(--brown-mid);">🔓</button>
+    </td>
+    <td style="width:14px;text-align:center;"><div class="spell-prepared-cell" onclick="this.classList.toggle('prepared');markDirty();" title="Préparé ce jour"></div></td>
+    <td style="min-width:140px;position:relative;">
+      <input type="text" placeholder="Chercher un sort..." data-spell-lvl="${lvl}"
+        oninput="showAutocomplete(this,${lvl})"
+        onfocus="showAutocomplete(this,${lvl})"
+        style="width:100%;">
+    </td>
+    <td style="width:100px;">${makeSelect(ECOLES)}</td>
+    <td style="width:80px;">${makeSelect(COMPOSANTES)}</td>
+    <td style="width:90px;">${makeSelect(PORTEES)}</td>
+    <td style="width:90px;">${makeSelect(CIBLES)}</td>
+    <td style="width:80px;"><input type="text" placeholder="1 round"></td>
+    <td style="width:46px;" class="spell-dd-cell" data-lvl="${lvl}">—</td>
+    <td style="width:14px;text-align:center;"><span onclick="this.closest('tr').remove();markDirty();" style="cursor:pointer;color:var(--brown-mid);font-size:15px;line-height:1;padding:0 4px;" title="Supprimer">×</span></td>
+  </tr>`;
+}
+
+function buildSpellSlots() {
+  // Clear old spell-slots div if it exists (not used anymore)
+  const oldSlots = document.getElementById('spell-slots');
+  if(oldSlots) oldSlots.innerHTML = '';
+
+  const grimoire = document.getElementById('grimoire');
+  grimoire.innerHTML = '';
+
+  for(let lvl=0;lvl<=9;lvl++) {
+    const isUnlocked = lvl <= 1; // niveaux 0 et 1 ouverts par défaut
+    const ddBase = 10 + lvl;
+    const block = document.createElement('div');
+    block.className = 'spell-lvl-block';
+    block.id = 'spellblock-'+lvl;
+    block.innerHTML = `
+      <div class="spell-lvl-header" onclick="toggleSpellLevel(${lvl})">
+        <span class="spell-lvl-toggle${isUnlocked?' open':''}">▶</span>
+        <span class="spell-lvl-label">Niveau ${lvl}${lvl===0?' — Sorts mineurs':''}</span>
+        <span class="spell-lvl-dd-info" id="dd-info-${lvl}">DD base : ${10+lvl}</span>
+        <div class="spell-lvl-slots" onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-family:'Cinzel',serif;font-size:8px;letter-spacing:1px;color:var(--brown-mid);text-transform:uppercase;">Mémorisés/Jour</span>
+          <input type="number" class="slot-max-input" id="memo-max-${lvl}" value="${isUnlocked?(lvl===0?4:2):0}" min="0" max="9"
+            title="Nombre maximum de sorts que vous pouvez mémoriser (inscrire au grimoire) pour ce niveau par jour"
+            oninput="markDirty();" style="border:1px solid var(--blue-arcane);background:rgba(26,58,92,0.08);">
+          <span style="font-family:'Cinzel',serif;font-size:8px;letter-spacing:1px;color:var(--brown-mid);text-transform:uppercase;">Emplacements</span>
+          <input type="number" class="slot-max-input" id="slots-max-${lvl}" value="${isUnlocked?(lvl===0?4:2):0}" min="0" max="9"
+            title="Nombre d'emplacements de sorts disponibles à lancer par jour"
+            oninput="renderSlotDots(${lvl});markDirty();">
+          <div class="spell-slot-dots" id="slot-dots-${lvl}"></div>
+        </div>
+        ${!isUnlocked ? `<button class="unlock-btn" id="unlock-btn-${lvl}" onclick="event.stopPropagation();unlockSpellLevel(${lvl})">Débloquer Niv.${lvl}</button>` : ''}
+      </div>
+      <div class="spell-lvl-body${isUnlocked?' open':''}" id="spellbody-${lvl}">
+        <div style="font-size:10px;color:var(--brown-mid);font-style:italic;padding:4px 6px 2px;display:flex;gap:16px;flex-wrap:wrap;">
+          <span>🔵 <b>Mémorisés/Jour</b> = nombre max de sorts inscrits ce matin depuis le grimoire</span>
+          <span>🔴 <b>Emplacements</b> = nombre de fois que vous pouvez lancer un sort de ce niveau</span>
+        </div>
+        <div style="overflow-x:auto;">
+        <table class="spell-table" id="spelltable-${lvl}">
+          <thead><tr>
+            <th title="Verrouiller">🔒</th>
+            <th title="Préparé">✓</th>
+            <th style="min-width:140px;">Nom du Sort</th>
+            <th>École</th>
+            <th>Comp.</th>
+            <th>Portée</th>
+            <th>Cible</th>
+            <th>Durée</th>
+            <th>DD</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="spellrows-${lvl}">
+            ${isUnlocked ? makeSpellRow(lvl)+makeSpellRow(lvl) : ''}
+          </tbody>
+        </table>
+        </div>
+        <button class="add-btn" onclick="addSpell(${lvl})" style="font-size:9px;padding:4px 10px;margin-top:6px;width:auto;display:inline-block;">+ Ajouter un sort niv.${lvl}</button>
+      </div>`;
+    grimoire.appendChild(block);
+    if(isUnlocked) renderSlotDots(lvl);
+  }
+  refreshAllDD();
+}
+
+function toggleSpellLevel(lvl) {
+  const body = document.getElementById('spellbody-'+lvl);
+  const toggle = document.querySelector('#spellblock-'+lvl+' .spell-lvl-toggle');
+  if(!body) return;
+  body.classList.toggle('open');
+  toggle.classList.toggle('open');
+}
+
+function unlockSpellLevel(lvl) {
+  const btn = document.getElementById('unlock-btn-'+lvl);
+  const body = document.getElementById('spellbody-'+lvl);
+  const toggle = document.querySelector('#spellblock-'+lvl+' .spell-lvl-toggle');
+  const rows = document.getElementById('spellrows-'+lvl);
+  if(btn) btn.remove();
+  body.classList.add('open');
+  toggle.classList.add('open');
+  if(rows && rows.children.length === 0) {
+    rows.insertAdjacentHTML('beforeend', makeSpellRow(lvl)+makeSpellRow(lvl));
+  }
+  const memoEl = document.getElementById('memo-max-'+lvl);
+  const slotEl = document.getElementById('slots-max-'+lvl);
+  if(memoEl) memoEl.value = 2;
+  if(slotEl) slotEl.value = 2;
+  renderSlotDots(lvl);
+  refreshAllDD();
+  markDirty();
+}
+
+function renderSlotDots(lvl) {
+  const max = parseInt(document.getElementById('slots-max-'+lvl).value)||0;
+  const container = document.getElementById('slot-dots-'+lvl);
+  if(!container) return;
+  // Préserver l'état des dots existants
+  const existing = Array.from(container.querySelectorAll('.spell-dot')).map(d=>d.classList.contains('used'));
+  container.innerHTML = '';
+  for(let i=0;i<max;i++) {
+    const dot = document.createElement('div');
+    dot.className = 'spell-dot'+(existing[i]?' used':'');
+    dot.title = 'Emplacement de sort niv.'+lvl;
+    dot.onclick = ()=>{ dot.classList.toggle('used'); markDirty(); };
+    container.appendChild(dot);
+  }
+}
+
+function addSpell(lvl) {
+  document.getElementById('spellrows-'+lvl).insertAdjacentHTML('beforeend', makeSpellRow(lvl));
+  refreshAllDD();
+  markDirty();
+}
+
+function refreshAllDD() {
+  const intMod = parseInt(document.getElementById('f-intmod-spells').value)||0;
+  for(let lvl=0;lvl<=9;lvl++) {
+    const dd = 10 + lvl + intMod;
+    const info = document.getElementById('dd-info-'+lvl);
+    if(info) info.textContent = 'DD base : '+dd;
+    // Update all DD cells for this level
+    document.querySelectorAll(`[data-lvl="${lvl}"]`).forEach(cell => { cell.textContent = dd; });
+  }
+}
+
+function makeExploitCard(border) {
+  return `<div class="exploit-card"${border?' style="border-color:var(--red-arcane);"':''}>
+    <div class="exploit-header">
+      <input type="text" class="exploit-name" placeholder="Nom de l'exploitation">
+      <span class="exploit-cost" contenteditable="true">${border?'2 pts':'1 pt'}</span>
+      <span class="exploit-type-badge"${border?' style="border-color:var(--red-arcane);color:var(--red-arcane);"':''} contenteditable="true">${border?'Sup. +':'Sup.'}</span>
+    </div>
+    <div class="grid-3" style="gap:6px;margin-bottom:6px;">
+      <div class="field-group"><span class="field-label">Niveau requis</span><input type="number" placeholder="${border?'11':'1'}" style="font-size:12px;"></div>
+      <div class="field-group"><span class="field-label">Action</span><input type="text" placeholder="Simple" style="font-size:12px;"></div>
+      <div class="field-group"><span class="field-label">Portée / Cible</span><input type="text" placeholder="—" style="font-size:12px;"></div>
+    </div>
+    <textarea class="exploit-desc" placeholder="Description, effets, DD = 10 + ½ niv. + mod. Cha..."></textarea>
+  </div>`;
+}
+
+function buildExploitations() {
+  document.getElementById('exploitations-list').innerHTML = makeExploitCard(false)+makeExploitCard(false);
+  document.getElementById('exploitations-sup-list').innerHTML = makeExploitCard(true);
+}
+
+function addExploitation(containerId) {
+  document.getElementById(containerId||'exploitations-list').insertAdjacentHTML('beforeend', makeExploitCard(false));
+  markDirty();
+}
+function addExploitationSup() {
+  document.getElementById('exploitations-sup-list').insertAdjacentHTML('beforeend', makeExploitCard(true));
+  markDirty();
+}
+
+function buildWeapons() {
+  const tbody = document.getElementById('weapons-body');
+  for(let i=0;i<2;i++) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input type="text" placeholder="—"></td><td><input type="text" placeholder="+0" style="width:36px;"></td><td><input type="text" placeholder="—" style="width:36px;"></td><td><input type="text" placeholder="—" style="width:52px;"></td><td><input type="text" placeholder="—" style="width:36px;"></td><td><input type="text" placeholder="—" style="width:32px;"></td><td><input type="text" placeholder="—"></td>`;
+    tbody.appendChild(tr);
+  }
+}
+function addWeapon() {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><input type="text" placeholder="—"></td><td><input type="text" placeholder="+0" style="width:36px;"></td><td><input type="text" placeholder="—" style="width:36px;"></td><td><input type="text" placeholder="—" style="width:52px;"></td><td><input type="text" placeholder="—" style="width:36px;"></td><td><input type="text" placeholder="—" style="width:32px;"></td><td><input type="text" placeholder="—"></td>`;
+  document.getElementById('weapons-body').appendChild(tr); markDirty();
+}
+
+function buildItems() {
+  const tbody = document.getElementById('items-body');
+  const defaults = ['Grimoire arcanique','Kit d\'archéologue','Fouet de cuir','—','—'];
+  defaults.forEach(name => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input type="text" value="${name}"></td><td><input type="number" placeholder="1" style="width:38px;"></td><td><input type="number" placeholder="" style="width:46px;"></td><td><input type="text" placeholder="—"></td>`;
+    tbody.appendChild(tr);
+  });
+}
+function addItem() {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><input type="text" placeholder="—"></td><td><input type="number" placeholder="1" style="width:38px;"></td><td><input type="number" placeholder="" style="width:46px;"></td><td><input type="text" placeholder="—"></td>`;
+  document.getElementById('items-body').appendChild(tr); markDirty();
+}
+
+function buildFeats() {
+  const tbody = document.getElementById('feats-body');
+  for(let i=0;i<4;i++) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input type="text" placeholder="—"></td><td><input type="number" placeholder="—" style="width:46px;"></td><td><input type="text" placeholder="—"></td>`;
+    tbody.appendChild(tr);
+  }
+}
+function addFeat() {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><input type="text" placeholder="—"></td><td><input type="number" placeholder="—" style="width:46px;"></td><td><input type="text" placeholder="—"></td>`;
+  document.getElementById('feats-body').appendChild(tr); markDirty();
+}
+
+// ═══════════════════════════════════════════
+// LOGIQUE INTERACTIVE
+// ═══════════════════════════════════════════
+function toggleDot(el) { el.classList.toggle('used'); markDirty(); }
+
+function updateDots() {
+  const max = parseInt(document.getElementById('res-max').value)||4;
+  const curr = parseInt(document.getElementById('res-current').value)||0;
+  const container = document.getElementById('arcane-dots');
+  container.innerHTML = '';
+  for(let i=0;i<max;i++) {
+    const dot = document.createElement('div');
+    dot.className = 'arcane-dot'+(i>=curr?' used':'');
+    dot.title = i<curr?'Disponible':'Utilisé';
+    dot.onclick = () => {
+      dot.classList.toggle('used');
+      const used = document.querySelectorAll('.arcane-dot.used').length;
+      document.getElementById('res-current').value = max - used;
+      markDirty();
+    };
+    container.appendChild(dot);
+  }
+}
+
+function calcMod(stat) {
+  const val = parseInt(document.getElementById('st-'+stat).value)||10;
+  const mod = Math.floor((val-10)/2);
+  document.getElementById('mod-'+stat).textContent = (mod>=0?'+':'')+mod;
+  markDirty();
+}
+
+function updateLevel(silent) {
+  const lvl = parseInt(document.getElementById('char-level').value)||1;
+  if(document.getElementById('prog-level')) document.getElementById('prog-level').value = lvl;
+  document.getElementById('res-max').value = 3+lvl;
+  document.getElementById('res-regen').value = 3+Math.floor(lvl/2);
+  updateDots();
+  buildProgTable();
+  if(!silent) markDirty();
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+function init() {
+  buildSkillTable();
+  buildExploitations();
+  buildSpellSlots();
+  refreshAllDD();
+  buildWeapons();
+  buildItems();
+  buildFeats();
+  buildProgTable();
+  updateDots();
+  ['for','dex','con','int','sag','cha'].forEach(s => calcMod(s));
+
+  // Charger la sauvegarde localStorage
+  const saved = localStorage.getItem(SAVE_KEY);
+  if(saved) {
+    try {
+      const payload = JSON.parse(saved);
+      if(loadData(payload)) {
+        const d = new Date(payload.ts||0);
+        const time = d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+        setStatus('Chargé — ' + time, 'saved');
+      }
+    } catch(e) { setStatus('Nouvelle feuille', ''); }
+  } else {
+    setStatus('Nouvelle feuille — pense à sauvegarder !', 'unsaved');
+  }
+
+  // Auto-save sur toute modification
+  document.body.addEventListener('input', markDirty);
+  document.body.addEventListener('change', markDirty);
+  document.body.addEventListener('click', e => {
+    if(e.target.classList.contains('spell-prepared') || e.target.classList.contains('spell-dot') || e.target.classList.contains('arcane-dot')) markDirty();
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+// Sauvegarde avant fermeture (best-effort sur iPad Safari)
+window.addEventListener('pagehide', () => saveData(false));
+window.addEventListener('beforeunload', () => saveData(false));
+window.addEventListener('visibilitychange', () => { if(document.visibilityState==='hidden') saveData(false); });
+</script>
+</body>
+</html>
